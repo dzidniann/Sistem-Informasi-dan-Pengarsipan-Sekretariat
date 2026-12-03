@@ -70,7 +70,7 @@ class LegalGovernanceDocumentTest extends TestCase
     public function test_upload_private_preview_download_edit_and_delete(): void
     {
         $this->actingAs($this->user('legal-admin'));
-        $this->get(route('legal.governance-documents.create'))->assertOk()->assertSee('Maksimal 5 MB.');
+        $this->get(route('legal.governance-documents.create'))->assertOk()->assertSee('Maksimal 15 MB.');
         $this->post(route('legal.governance-documents.store'), $this->payload())->assertSessionHasNoErrors();
         $document = LegalGovernanceDocument::sole();
         $this->assertSame($document->id . '_Pedoman.pdf', basename($document->file_path));
@@ -107,7 +107,7 @@ class LegalGovernanceDocumentTest extends TestCase
         foreach ([
             UploadedFile::fake()->create('not-word.docx', 20, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'),
             UploadedFile::fake()->image('gambar.jpg'),
-            UploadedFile::fake()->create('large.pdf', 5121, 'application/pdf'),
+            UploadedFile::fake()->create('large.pdf', 15361, 'application/pdf'),
             UploadedFile::fake()->createWithContent('misnamed.doc', "%PDF-1.4\nFILE"),
         ] as $file) {
             $this->postJson(route('legal.governance-documents.store'), array_replace($this->payload(), ['file' => $file]))
@@ -118,12 +118,12 @@ class LegalGovernanceDocumentTest extends TestCase
         $this->assertDatabaseCount('legal_governance_documents', 0);
         $this->assertSame([], Storage::disk('local')->allFiles());
         $allowed = $this->payload();
-        $allowed['file'] = UploadedFile::fake()->createWithContent('limit.pdf', "%PDF-1.4\nLIMIT")->size(5120);
+        $allowed['file'] = UploadedFile::fake()->createWithContent('limit.pdf', "%PDF-1.4\nLIMIT")->size(15360);
         $this->post(route('legal.governance-documents.store'), $allowed)->assertSessionHasNoErrors();
         $document = LegalGovernanceDocument::sole();
         $originalPath = $document->file_path;
         $invalid = $this->payload();
-        $invalid['file'] = UploadedFile::fake()->create('too-large.pdf', 5121, 'application/pdf');
+        $invalid['file'] = UploadedFile::fake()->create('too-large.pdf', 15361, 'application/pdf');
         $this->putJson(route('legal.governance-documents.update', $document), $invalid)
             ->assertUnprocessable()->assertJsonValidationErrors('file');
         $this->assertSame($originalPath, $document->fresh()->file_path);

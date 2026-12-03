@@ -191,15 +191,15 @@ class HumasCsrModuleTest extends TestCase
         $data = $this->payload($category);
         $this->actingAs($user);
         $this->postJson(route('humas.csr.store'), array_replace($data, [
-            'lampiran_surat' => UploadedFile::fake()->create('large.pdf', 8193, 'application/pdf'),
+            'lampiran_surat' => UploadedFile::fake()->create('large.pdf', 15361, 'application/pdf'),
         ]))->assertUnprocessable()->assertJsonValidationErrors('lampiran_surat');
         $this->postJson(route('humas.csr.store'), array_replace($data, [
             'foto' => [UploadedFile::fake()->image('large.png')->size(4097)],
         ]))->assertUnprocessable()->assertJsonValidationErrors('foto.0');
         $this->postJson(route('humas.csr.store'), array_replace($data, [
-            'lampiran_surat' => UploadedFile::fake()->create('one.pdf', 8192, 'application/pdf'),
-            'bukti_bantuan' => UploadedFile::fake()->create('two.pdf', 8192, 'application/pdf'),
-        ]))->assertUnprocessable()->assertJsonValidationErrors('lampiran_surat');
+            'lampiran_surat' => UploadedFile::fake()->create('one.pdf', 15360, 'application/pdf'),
+            'bukti_bantuan' => UploadedFile::fake()->create('two.pdf', 15361, 'application/pdf'),
+        ]))->assertUnprocessable()->assertJsonValidationErrors('bukti_bantuan');
         foreach (['nominal', 'lampiran_surat', 'pemohon', 'tanggal_proses'] as $field) {
             $invalid = $data;
             unset($invalid[$field]);

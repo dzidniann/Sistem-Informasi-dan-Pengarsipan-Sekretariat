@@ -147,7 +147,7 @@ curl -I http://127.0.0.1:<PORT_DISETUJUI>/login
 
 Health app memeriksa FPM, SELECT 1 dan direktori upload writable; web memeriksa halaman login; scheduler memeriksa heartbeat <300 detik. Heartbeat menunjukkan loop hidup, bukan semua job sukses: lihat exit/error log dan validasi perubahan status legal harian. Healthcheck tidak otomatis me-restart container unhealthy: restart policy hanya menangani proses exit/daemon restart. Siapkan pemantauan status oleh operator.
 
-Sebelum go-live uji dengan data uji: login tiap role, sesi/CSRF setelah HTTPS, upload PDF/DOC/DOCX/gambar pada modul relevan, nama file ber-ID, optimasi qpdf/GD, preview/download, penolakan akses file user/bidang lain, /storage tanpa login, notulensi, PDF laporan bulanan dan CSR Excel. Batas aplikasi: dokumen umum/hukum 8MB, tata kelola PDF 5MB, foto 4MB, batch CSR 14MB; PHP file20MB/post25MB dan Nginx25MB hanya plafon transport, tidak melonggarkan validasi aplikasi. NPM juga harus menerima body minimal25MB dan timeout >120s, oleh IT. Uji recreate container lalu file/sesi/DB masih tersedia.
+Sebelum go-live uji dengan data uji: login tiap role, sesi/CSRF setelah HTTPS, upload PDF/DOC/DOCX/gambar pada modul relevan, nama file ber-ID, optimasi qpdf/GD, preview/download, penolakan akses file user/bidang lain, /storage tanpa login, notulensi, PDF laporan bulanan dan CSR Excel. Batas aplikasi: dokumen umum/hukum 15MB, tata kelola PDF 15MB, foto 4MB, batch CSR 50MB; PHP file20MB/post55MB dan Nginx55MB hanya plafon transport, tidak melonggarkan validasi aplikasi. NPM juga harus menerima body minimal55MB dan timeout >120s, oleh IT. Uji recreate container lalu file/sesi/DB masih tersedia.
 
 ## 6. Nginx Proxy Manager (hanya admin IT)
 

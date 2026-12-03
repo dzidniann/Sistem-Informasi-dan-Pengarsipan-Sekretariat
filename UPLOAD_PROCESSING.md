@@ -1,6 +1,6 @@
 # Pengolahan upload sebelum penyimpanan
 
-Diperbarui: 29 Oktober 2026.
+Diperbarui: 3 Desember 2026.
 
 Semua jalur upload menggunakan `NamedUploads` dan `UploadOptimizer`: validasi ukuran/jenis → proses salinan privat sementara → pilih hasil valid yang lebih kecil → simpan dengan nama `ID_nama-asli.ext`. Salinan sementara selalu dibersihkan, termasuk ketika penulisan gagal. Berkas operasional lama tidak diproses ulang otomatis.
 
@@ -8,13 +8,13 @@ Semua jalur upload menggunakan `NamedUploads` dan `UploadOptimizer`: validasi uk
 
 | Jenis | Batas sebelum kompresi |
 |---|---|
-| Dokumen/lampiran umum | 8 MB per file |
-| Dokumen utama Hukum (PDF/DOC/DOCX) | 8 MB per file |
-| Dokumen Tata Kelola (PDF saja) | 5 MB per file |
+| Dokumen/lampiran umum | 15 MB per file |
+| Dokumen utama Hukum (PDF/DOC/DOCX) | 15 MB per file |
+| Dokumen Tata Kelola (PDF saja) | 15 MB per file |
 | Foto dokumentasi | 4 MB per foto |
-| Seluruh lampiran CSR per penyimpanan | 14 MB |
+| Seluruh lampiran CSR per penyimpanan | 50 MB |
 
-Batas PHP dan Nginx tetap 20 MB per request untuk menampung multipart dan kombinasi lampiran. Batas per file di atas ditegakkan Laravel sebelum file diproses.
+Batas PHP per file 20 MB; batas request PHP dan Nginx 55 MB untuk menampung multipart dan kombinasi lampiran. Batas per file di atas ditegakkan Laravel sebelum file diproses.
 
 ## Pengolahan berdasarkan format
 

@@ -50,7 +50,7 @@ class ArsipController extends Controller
             'judul_file' => 'required|string|max:255',
             'tanggal' => 'required|date',
             'kategori_id' => 'required|exists:kategori_arsips,id',
-            'file' => 'required|file|mimes:pdf,doc,docx,xls,xlsx,jpg,jpeg,png|max:8192',
+            'file' => 'required|file|mimes:pdf,doc,docx,xls,xlsx,jpg,jpeg,png|max:15360',
         ]);
 
         $kategori = KategoriArsip::findOrFail($request->kategori_id);

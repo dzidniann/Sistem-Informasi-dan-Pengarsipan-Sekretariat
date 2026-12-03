@@ -9,7 +9,7 @@
         </div>
     </div>
 
-    <div class="card" style="max-width:850px;">
+    <div class="card document-form-card">
         <form method="POST" action="{{ route('legal.documents.store') }}" enctype="multipart/form-data">
             @csrf
 
@@ -70,9 +70,8 @@
                 </div>
 
                 <div class="form-group" style="grid-column:1 / -1;">
-                    <label class="form-label">Unggah Berkas Dokumen <span style="color:#ef4444;">*</span></label>
-                    <input type="file" name="file" class="form-control" accept=".pdf,.doc,.docx" required>
-                    <small style="color:#64748b; font-size:0.75rem;">Format diizinkan: PDF, DOC, DOCX. Maksimal 8 MB.</small>
+                    <label class="form-label" for="file">Unggah Berkas Dokumen <span style="color:#ef4444;">*</span></label>
+                    <x-document-upload :required="true" />
                 </div>
 
                 <div class="form-group" style="grid-column:1 / -1;">

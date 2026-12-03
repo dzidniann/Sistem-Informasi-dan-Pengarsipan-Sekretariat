@@ -34,7 +34,7 @@
                 <label class="form-label">Berkas Pendukung / Surat / Draft Kontrak (Opsional)</label>
                 <input type="file" name="attachment" class="form-control" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
                 <small style="color:#64748b; font-size:0.75rem;">Format diizinkan: PDF, DOC, DOCX, JPG, PNG. Maksimal
-                    8MB.</small>
+                    15 MB.</small>
             </div>
 
             <div
