@@ -109,7 +109,7 @@ class NomorSuratController extends Controller
             'perihal' => 'nullable|string|max:255',
             'tujuan' => 'nullable|string|max:255',
             'catatan' => 'nullable|string',
-            'file' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:8192',
+            'file' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:15360',
         ]);
 
         $nomorUrutBersih = (int) $request->nomor_urut;
@@ -155,7 +155,7 @@ class NomorSuratController extends Controller
             'perihal' => 'nullable|string|max:255',
             'tujuan' => 'nullable|string|max:255',
             'catatan' => 'nullable|string',
-            'file' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:8192',
+            'file' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:15360',
         ]);
 
         $data = $request->only(['tanggal_surat', 'perihal', 'tujuan', 'catatan']);

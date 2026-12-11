@@ -197,7 +197,7 @@ class LegalActivityModuleTest extends TestCase
         $this->post(route('legal.activities.store'), [
             'tanggal_kegiatan' => '2026-10-01',
             'uraian_kegiatan' => 'Test',
-            'dokumen_pendukung' => UploadedFile::fake()->create('big.pdf', 10241, 'application/pdf'),
+            'dokumen_pendukung' => UploadedFile::fake()->create('big.pdf', 15361, 'application/pdf'),
         ])->assertSessionHasErrors('dokumen_pendukung');
         $file = UploadedFile::fake()->createWithContent('minutes.pdf', "%PDF-1.4\nlegal minutes");
         $this->post(route('legal.notulensi.store'), $this->minutes(['file_path' => $file]))->assertSessionHasNoErrors();

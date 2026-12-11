@@ -22,7 +22,7 @@
 </small>
 <label class="form-label" for="file-notulensi">File Notulensi</label>
 <input id="file-notulensi" type="file" name="file_path" accept=".pdf,.doc,.docx" class="form-control">
-<small>PDF/DOC/DOCX, maksimal 8 MB. @if ($record?->file_path)
+<small>PDF/DOC/DOCX, maksimal 15 MB. @if ($record?->file_path)
     Saat ini: {{ $record->file_path_name }}. Kosongkan untuk mempertahankan berkas.
     @endif
 </small>

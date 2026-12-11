@@ -35,7 +35,7 @@ class NotulensiController extends Controller
             'notulis' => 'required|string|max:100',
             'deskripsi_singkat' => 'nullable|string',
             'foto' => 'nullable|image|max:4096',
-            'file' => 'required|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:8192',
+            'file' => 'required|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:15360',
         ]);
 
         $files = ['file_path' => [$request->file('file'), 'notulensi/file', 'protected']];

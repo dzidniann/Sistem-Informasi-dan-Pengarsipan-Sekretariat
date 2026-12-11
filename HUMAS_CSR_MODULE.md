@@ -35,10 +35,10 @@ Kolom **Keluar** tidak mengubah Status secara otomatis. Nominal diisi tanpa `Rp`
 
 ## Lampiran dan akses
 
-- Surat/proposal wajib saat membuat arsip: PDF, DOC, atau DOCX, maksimal 8 MB.
-- Bukti bantuan/voucher opsional: PDF, DOC, DOCX, JPG, atau PNG, maksimal 8 MB.
+- Surat/proposal wajib saat membuat arsip: PDF, DOC, atau DOCX, maksimal 15 MB.
+- Bukti bantuan/voucher opsional: PDF, DOC, DOCX, JPG, atau PNG, maksimal 15 MB.
 - Foto dokumentasi: maksimal lima foto per penyimpanan, JPG/PNG, maksimal 4 MB per foto dan 6.000 × 6.000 piksel.
-- Total unggahan per penyimpanan maksimal 14 MB. Pada edit, lampiran baru ditambahkan; lampiran lama dihapus hanya jika dicentang. Minimal satu lampiran harus tersisa.
+- Total unggahan per penyimpanan maksimal 50 MB. Pada edit, lampiran baru ditambahkan; lampiran lama dihapus hanya jika dicentang. Minimal satu lampiran harus tersisa.
 - Lampiran disimpan pada disk `local`, di `storage/app/humas-private/{id}`. Akses melalui endpoint terautentikasi; tidak memakai URL publik `/storage`.
 - Preview tersedia untuk PDF/JPG/PNG dan preview teks DOCX melalui tombol Lihat Berkas. Tata letak, tabel, dan gambar DOCX tidak direproduksi. DOC lama atau DOCX yang tidak dapat dibaca menampilkan pesan fallback; berkas asli tetap dapat diunduh lewat tombol Unduh. Record, kategori, dan lampiran dibatasi pada bidang pengguna, termasuk akses lewat URL langsung. Log Aktivitas Humas hanya menampilkan aktivitas pengguna sendiri.
 - Penyimpanan metadata dan lampiran menggunakan transaksi database. Jika gagal, file unggahan baru dibersihkan; file lama baru dihapus setelah transaksi berhasil.

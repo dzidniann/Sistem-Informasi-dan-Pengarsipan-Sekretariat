@@ -119,8 +119,8 @@ class HumasCsrController extends Controller
             'luaran' => ['required', Rule::in(array_keys(HumasCsr::LUARAN))],
             'nominal' => 'nullable|required_if:luaran,DANA|numeric|decimal:0,2|min:0|max:999999999999.99',
             'keterangan' => 'nullable|string|max:10000',
-            'lampiran_surat' => ($csr ? 'nullable' : 'required').'|file|mimes:pdf,doc,docx|max:8192',
-            'bukti_bantuan' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:8192',
+            'lampiran_surat' => ($csr ? 'nullable' : 'required').'|file|mimes:pdf,doc,docx|max:15360',
+            'bukti_bantuan' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:15360',
             'foto' => 'nullable|array|max:5',
             'foto.*' => 'required|image|mimes:jpg,jpeg,png|max:4096|dimensions:max_width=6000,max_height=6000',
             'hapus_lampiran' => 'nullable|array|max:50',
@@ -143,9 +143,9 @@ class HumasCsrController extends Controller
         foreach ($request->file('foto', []) as $photo) {
             $uploads[] = [$photo, 'foto'];
         }
-        if (array_sum(array_map(fn ($upload) => $upload[0]->getSize(), $uploads)) > 14 * 1024 * 1024) {
+        if (array_sum(array_map(fn ($upload) => $upload[0]->getSize(), $uploads)) > 50 * 1024 * 1024) {
             throw ValidationException::withMessages([
-                'lampiran_surat' => 'Total lampiran dalam satu penyimpanan maksimal 14 MB.',
+                'lampiran_surat' => 'Total lampiran dalam satu penyimpanan maksimal 50 MB.',
             ]);
         }
         $remove = $data['hapus_lampiran'] ?? [];
