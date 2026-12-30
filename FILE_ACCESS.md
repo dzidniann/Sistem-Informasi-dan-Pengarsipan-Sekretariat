@@ -75,4 +75,4 @@ Cakupan: Arsip, Nomor Surat, Notulensi Sekretariat, Dokumen Hukum, Kegiatan/Notu
 
 ## Lampiran Dokumen Tata Kelola
 
-PDF Tata Kelola disimpan privat pada disk local di `legal-private/governance-documents`, dibatasi 5 MB, dengan MIME dan ekstensi PDF. Route `legal.governance-documents.file` memeriksa autentikasi, akun aktif, role legal-admin/super-admin, serta path kanonis di root privat. Respons default inline PDF; `?download=1` menghasilkan unduhan. Berkas baru mengikuti pipeline optimasi dan nama berawalan ID. Detail schema, route, dan pengujian ada di [LEGAL_MODULE.md](LEGAL_MODULE.md).
+PDF Tata Kelola disimpan privat pada disk local di `legal-private/governance-documents`, dibatasi 15 MB, dengan MIME dan ekstensi PDF. Route `legal.governance-documents.file` memeriksa autentikasi, akun aktif, role legal-admin/super-admin, serta path kanonis di root privat. Respons default inline PDF; `?download=1` menghasilkan unduhan. Berkas baru mengikuti pipeline optimasi dan nama berawalan ID. Detail schema, route, dan pengujian ada di [LEGAL_MODULE.md](LEGAL_MODULE.md).

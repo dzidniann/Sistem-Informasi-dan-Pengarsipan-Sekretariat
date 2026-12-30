@@ -126,7 +126,7 @@ class LegalActivityController extends Controller
             ];
         }
         [$file, $photo] = $this->fields();
-        $rules[$file] = 'nullable|file|mimes:pdf,doc,docx|max:8192';
+        $rules[$file] = 'nullable|file|mimes:pdf,doc,docx|max:15360';
         $rules[$photo] = 'nullable|image|mimes:jpg,jpeg,png|max:4096|dimensions:max_width=6000,max_height=6000';
 
         return $request->validate($rules);

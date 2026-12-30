@@ -24,7 +24,7 @@
 </small>
 <label class="form-label" for="dokumen-pendukung">Dokumen Pendukung (opsional)</label>
 <input id="dokumen-pendukung" type="file" name="dokumen_pendukung" accept=".pdf,.doc,.docx" class="form-control">
-<small>PDF/DOC/DOCX, maksimal 8 MB. @if ($record?->dokumen_pendukung)
+<small>PDF/DOC/DOCX, maksimal 15 MB. @if ($record?->dokumen_pendukung)
         Saat ini: {{ $record->dokumen_pendukung_name }}. Kosongkan untuk mempertahankan berkas.
     @endif
 </small>

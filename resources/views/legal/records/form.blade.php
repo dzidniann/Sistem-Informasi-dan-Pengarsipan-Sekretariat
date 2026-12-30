@@ -53,7 +53,7 @@
         @foreach ($minutes ? ['file_path' => 'File Notulensi', 'foto_path' => 'Foto Dokumentasi'] : ['dokumen_pendukung' => 'Dokumen Pendukung', 'foto_dokumentasi' => 'Foto Dokumentasi'] as $field => $label)
             <div class="form-group"><label class="form-label">{{ $label }}<input class="form-control" type="file"
                         name="{{ $field }}"
-                        accept="{{ str_contains($field, 'foto') ? '.jpg,.jpeg,.png' : '.pdf,.doc,.docx' }}"></label><small>{{ str_contains($field, 'foto') ? 'JPG/PNG, maksimal 4 MB dan 6000 × 6000 piksel.' : 'PDF/DOC/DOCX, maksimal 8 MB.' }}
+                        accept="{{ str_contains($field, 'foto') ? '.jpg,.jpeg,.png' : '.pdf,.doc,.docx' }}"></label><small>{{ str_contains($field, 'foto') ? 'JPG/PNG, maksimal 4 MB dan 6000 × 6000 piksel.' : 'PDF/DOC/DOCX, maksimal 15 MB.' }}
                     @if ($record?->$field)
                         Lampiran saat ini: {{ $record->{$field . '_name'} }}. Kosongkan untuk mempertahankan.
                     @endif

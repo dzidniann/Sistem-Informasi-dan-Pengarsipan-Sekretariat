@@ -22,7 +22,7 @@
         <a class="btn btn-secondary" href="{{ route('legal.governance-documents.index') }}">Kembali</a>
     </div>
 
-    <div class="card">
+    <div class="card document-form-card">
         <form method="POST" enctype="multipart/form-data"
             action="{{ $document ? route('legal.governance-documents.update', $document) : route('legal.governance-documents.store') }}">
             @csrf
@@ -43,8 +43,7 @@
                 </div>
                 <div class="form-group" style="grid-column:1 / -1;">
                     <label class="form-label" for="file">{{ $document ? 'Ganti Berkas (Opsional)' : 'Upload File *' }}</label>
-                    <input class="form-control" type="file" id="file" name="file" accept=".pdf" @required(!$document)>
-                    <small style="color:#64748b;">Format diizinkan: PDF. Maksimal 5 MB.</small>
+                    <x-document-upload accept=".pdf" :required="!$document" />
                     @if ($document)
                         <p class="card-meta">Berkas saat ini: {{ $document->original_name }}. Kosongkan jika tidak mengganti berkas.</p>
                     @endif

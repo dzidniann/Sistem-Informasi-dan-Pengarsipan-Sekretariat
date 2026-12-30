@@ -40,34 +40,44 @@
 
             @csrf
 
-            <label class="form-label">Kategori</label>
+            <p class="page-subtitle">Semua kolom bertanda * wajib diisi.</p>
 
-            <select name="kategori_id" required class="form-control">
+            @if ($errors->any())
+                <ul role="alert" style="color: #b91c1c;">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            @endif
+
+            <label class="form-label" for="upload-kategori">Kategori *</label>
+
+            <select id="upload-kategori" name="kategori_id" required class="form-control">
                 <option value="">
                     -- Pilih kategori --
                 </option>
 
                 @foreach ($kategoriList as $k)
-                    <option value="{{ $k->id }}">
+                    <option value="{{ $k->id }}" @selected(old('kategori_id') == $k->id)>
                         {{ $k->nama }}
                     </option>
                 @endforeach
             </select>
 
 
-            <label class="form-label">Judul File</label>
+            <label class="form-label" for="upload-judul">Judul File *</label>
 
-            <input type="text" name="judul_file" required class="form-control">
-            <label class="form-label">
-                Tanggal
+            <input id="upload-judul" type="text" name="judul_file" value="{{ old('judul_file') }}" required class="form-control">
+            <label class="form-label" for="upload-tanggal">
+                Tanggal *
             </label>
 
-            <input type="date" name="tanggal" required class="form-control">
+            <input id="upload-tanggal" type="date" name="tanggal" value="{{ old('tanggal') }}" required class="form-control">
 
 
-            <label class="form-label">Berkas</label>
+            <label class="form-label" for="upload-berkas">Berkas *</label>
 
-            <input type="file" name="file" required class="form-control">
+            <input id="upload-berkas" type="file" name="file" required class="form-control">
 
 
             <button type="submit" class="button button-primary" style="margin-top: 16px;">Simpan</button>

@@ -1,5 +1,9 @@
 # Panduan modul Sub Bidang Hukum
 
+Pembaruan25November2026: role pemohon adalah staf-bidang, dengan menu konsultasi dan perpustakaan. Migration2026_11_25_100000 memindahkan akun employee ke staf-bidang dan menghapus role lama. ID akun, password, bidang dan riwayat konsultasi tetap disimpan. URL /employee/consultations dipertahankan untuk tautan lama. Staf tidak memperoleh akses arsip atau log aktivitas.
+
+Deployment perubahan role memerlukan backup, build image baru dan `php artisan migrate --force` saat penulis data dihentikan. Migration penggabungan role tidak mendukung rollback otomatis karena penugasan role asal tidak lagi dapat ditentukan dari data hasil gabungan; pemulihan memerlukan backup. Seeder penuh tidak diperlukan.
+
 Diperbarui: **20 Oktober 2026**. Dokumen ini menjelaskan implementasi sekarang, menggantikan panduan awal yang masih menyertakan statistik laporan dan lampiran notulensi dalam PDF bulanan.
 
 ## Cakupan dan berkas utama
@@ -79,7 +83,7 @@ Satu kegiatan dapat memiliki banyak notulensi. Pembuatan kegiatan otomatis dari 
 
 Upload baru disimpan terlebih dahulu. File lama baru dihapus setelah transaksi penyimpanan berhasil; file baru dibersihkan jika transaksi gagal. Menghapus notulensi tidak menghapus kegiatan atau dokumen Hukum terkait. Perubahan dicatat melalui Spatie Activity Log.
 
-Validasi lampiran: PDF/DOC/DOCX maksimal 10 MB; foto JPG/JPEG/PNG maksimal 5 MB dan dimensi maksimal 6000 × 6000. Endpoint lampiran dan batas akses dijelaskan di [FILE_ACCESS.md](FILE_ACCESS.md).
+Validasi lampiran: PDF/DOC/DOCX maksimal 15 MB; foto JPG/JPEG/PNG maksimal 4 MB dan dimensi maksimal 6000 × 6000. Endpoint lampiran dan batas akses dijelaskan di [FILE_ACCESS.md](FILE_ACCESS.md).
 
 ## Laporan kegiatan bulanan dan PDF
 
@@ -186,7 +190,7 @@ Revisi kalender 30 Oktober 2026: agenda kini diambil dari semua `review_date`, t
 
 ## Dokumen Tata Kelola — 30 Oktober 2026
 
-Modul terpisah di menu Sub Bidang Hukum dan Tata Kelola, setelah Dokumen Hukum. Form hanya memuat **Judul File**, **Tanggal**, dan **Upload File**. Semua wajib saat unggah baru; penggantian file opsional saat edit. Validasi PDF menurut MIME dan ekstensi, maksimal **5 MB**, tanggal 1900–2100, judul maksimal 255 karakter.
+Modul terpisah di menu Sub Bidang Hukum dan Tata Kelola, setelah Dokumen Hukum. Form hanya memuat **Judul File**, **Tanggal**, dan **Upload File**. Semua wajib saat unggah baru; penggantian file opsional saat edit. Validasi PDF menurut MIME dan ekstensi, maksimal **15 MB**, tanggal 1900–2100, judul maksimal 255 karakter.
 
 Daftar mendukung pencarian judul, filter tanggal, dan pagination 25 record. Detail menyediakan preview PDF privat, unduh, edit, dan hapus. Akses mengikuti LegalModuleAccess (legal-admin/super-admin), dengan middleware autentikasi dan akun aktif. Modul tidak menambah kategori, workflow status, jadwal review, atau publikasi perpustakaan.
 
@@ -198,6 +202,6 @@ Judul tab, identitas sidebar, dan heading dashboard menjadi **Sub Bidang Hukum d
 
 Migrasi tambahan sudah dipasang di database lokal dan Docker pada task ini, setelah keduanya dicadangkan. Tidak dibuat data contoh. Untuk deployment lain jalankan `php artisan migrate --force`, kemudian bersihkan cache route/view. Tidak perlu rebuild image untuk modul ini.
 
-Verifikasi: **56 tes / 898 assertions lulus**, termasuk CRUD Tata Kelola, preview/download, penolakan non-PDF, batas tepat 5 MB dan di atasnya, otorisasi, validasi path privat, rollback kegagalan penggantian file, serta regresi modul lama. Form desktop 1440 px dan mobile 390 px diperiksa: tepat tiga field dan tidak ada horizontal overflow.
+Verifikasi: **56 tes / 898 assertions lulus**, termasuk CRUD Tata Kelola, preview/download, penolakan non-PDF, batas tepat 15 MB dan di atasnya, otorisasi, validasi path privat, rollback kegagalan penggantian file, serta regresi modul lama. Form desktop 1440 px dan mobile 390 px diperiksa: tepat tiga field dan tidak ada horizontal overflow.
 
 Pembaruan keamanan 5 November 2026: registrasi publik ditutup dan unggahan lama dipindahkan ke storage privat dengan pemeriksaan akses pada URL berkas. Jangan membuat symlink `public/storage`. Lihat [SECURITY_HARDENING.md](SECURITY_HARDENING.md).

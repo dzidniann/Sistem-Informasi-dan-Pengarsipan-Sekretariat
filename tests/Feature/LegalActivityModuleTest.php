@@ -3,12 +3,15 @@
 namespace Tests\Feature;
 
 use App\Models\{Bidang, Role, User, LegalActivity, LegalNotulensi, Notulensi};
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\{DB, Storage};
 use Tests\TestCase;
 
 class LegalActivityModuleTest extends TestCase
 {
+    private FilesystemAdapter $localStorage;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -34,7 +37,7 @@ class LegalActivityModuleTest extends TestCase
                 }
             }
         }
-        Storage::fake('local');
+        $this->localStorage = Storage::fake('local');
     }
 
     protected function user(string $role = 'legal-admin'): User
@@ -197,12 +200,12 @@ class LegalActivityModuleTest extends TestCase
         $this->post(route('legal.activities.store'), [
             'tanggal_kegiatan' => '2026-10-01',
             'uraian_kegiatan' => 'Test',
-            'dokumen_pendukung' => UploadedFile::fake()->create('big.pdf', 10241, 'application/pdf'),
+            'dokumen_pendukung' => UploadedFile::fake()->create('big.pdf', 15361, 'application/pdf'),
         ])->assertSessionHasErrors('dokumen_pendukung');
         $file = UploadedFile::fake()->createWithContent('minutes.pdf', "%PDF-1.4\nlegal minutes");
         $this->post(route('legal.notulensi.store'), $this->minutes(['file_path' => $file]))->assertSessionHasNoErrors();
         $note = LegalNotulensi::firstOrFail();
-        Storage::disk('local')->assertExists($note->file_path);
+        $this->localStorage->assertExists($note->file_path);
         $this->assertStringStartsWith('legal-private/', $note->file_path);
         $this->get(route('legal.notulensi.attachment', [$note->id, 'file_path']))
             ->assertOk()
@@ -296,15 +299,15 @@ class LegalActivityModuleTest extends TestCase
                 'dokumen_pendukung' => UploadedFile::fake()->createWithContent('new.pdf', "%PDF-1.4\nnew"),
             ],
         )->assertSessionHasNoErrors();
-        Storage::disk('local')->assertMissing($old);
-        Storage::disk('local')->assertExists($photo);
+        $this->localStorage->assertMissing($old);
+        $this->localStorage->assertExists($photo);
         $this->post(
             route('legal.activities.store'),
             $data + ['foto_dokumentasi' => UploadedFile::fake()->create('bad.svg', 10, 'image/svg+xml')],
         )->assertSessionHasErrors('foto_dokumentasi');
         $current = $activity->fresh()->dokumen_pendukung;
         $this->delete(route('legal.activities.destroy', $activity->id))->assertSessionHas('success');
-        Storage::disk('local')->assertMissing([$current, $photo]);
+        $this->localStorage->assertMissing([$current, $photo]);
     }
 
     public function test_minutes_has_inline_form_history_and_authorized_modal_preview(): void

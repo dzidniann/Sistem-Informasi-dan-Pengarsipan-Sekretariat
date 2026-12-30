@@ -147,7 +147,7 @@
                         accept=".pdf,.doc,.docx"
                         @required(!$csr)
                     >
-                    <small class="humas-help">PDF, DOC, DOCX; maksimal 8 MB.</small>
+                    <small class="humas-help">PDF, DOC, DOCX; maksimal 15 MB.</small>
                 </div>
 
                 <div class="form-group">
@@ -159,7 +159,7 @@
                         name="bukti_bantuan"
                         accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
                     >
-                    <small class="humas-help">PDF, Word, JPG, PNG; maksimal 8 MB.</small>
+                    <small class="humas-help">PDF, Word, JPG, PNG; maksimal 15 MB.</small>
                 </div>
 
                 <div class="form-group humas-full">
@@ -174,7 +174,7 @@
                     >
                     <small class="humas-help">
                         Maksimal 5 foto per simpan, 4 MB/foto, 6000 × 6000 piksel.
-                        Total seluruh lampiran per simpan maksimal 14 MB.
+                        Total seluruh lampiran per simpan maksimal 50 MB.
                     </small>
                 </div>
             </div>

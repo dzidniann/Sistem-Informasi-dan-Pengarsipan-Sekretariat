@@ -79,7 +79,7 @@ class LegalDocumentController extends Controller
             'effective_date' => 'required|date',
             'expiry_date' => 'required|date|after_or_equal:effective_date',
             'review_date' => 'required|date',
-            'file' => 'required|file|mimes:pdf,doc,docx|max:8192',
+            'file' => 'required|file|mimes:pdf,doc,docx|max:15360',
         ]);
 
         $document = NamedUploads::create(
@@ -142,7 +142,7 @@ class LegalDocumentController extends Controller
             'effective_date' => 'nullable|date',
             'expiry_date' => 'nullable|date|after_or_equal:effective_date',
             'review_date' => 'nullable|date',
-            'file' => 'nullable|file|mimes:pdf,doc,docx|max:8192',
+            'file' => 'nullable|file|mimes:pdf,doc,docx|max:15360',
         ]);
 
         $oldVersion = $document->version;

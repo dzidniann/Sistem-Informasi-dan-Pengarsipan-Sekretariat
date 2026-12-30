@@ -39,7 +39,7 @@ class LegalGovernanceDocumentController extends Controller
         return $request->validate([
             'judul_file' => 'required|string|max:255',
             'tanggal' => 'required|date_format:Y-m-d|after_or_equal:1900-01-01|before_or_equal:2100-12-31',
-            'file' => ($creating ? 'required' : 'nullable') . '|file|mimes:pdf|extensions:pdf|max:5120',
+            'file' => ($creating ? 'required' : 'nullable') . '|file|mimes:pdf|extensions:pdf|max:15360',
         ]);
     }
 
