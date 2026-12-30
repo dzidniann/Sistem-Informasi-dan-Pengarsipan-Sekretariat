@@ -10,7 +10,7 @@ class LogAktivitasController extends Controller
 {
     public function index(Request $request)
     {
-        $user = auth()->user();
+        $user = $this->authenticatedUser();
 
         $query = Activity::with(['causer', 'subject'])->latest('created_at');
 
@@ -40,7 +40,7 @@ class LogAktivitasController extends Controller
 
     public function show(Activity $log)
     {
-        $user = auth()->user();
+        $user = $this->authenticatedUser();
 
         // Keep direct detail access consistent with the list's ownership rule.
         if ($user->role->nama !== 'super-admin') {
@@ -56,7 +56,7 @@ class LogAktivitasController extends Controller
 
     private function layoutSesuaiRole(): string
     {
-        return match (auth()->user()->role->nama) {
+        return match ($this->authenticatedUser()->role->nama) {
             'super-admin' => 'admin.layout',
             'sekretariat' => 'sekretariat.layout',
             'humas' => 'humas.layout',

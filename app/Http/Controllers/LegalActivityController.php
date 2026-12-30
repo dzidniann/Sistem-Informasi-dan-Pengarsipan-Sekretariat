@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Support\Facades\Auth;
 use App\Services\NamedUploads;
 
 use App\Models\{LegalActivity, LegalNotulensi, LegalDocument, User};
@@ -69,7 +70,7 @@ class LegalActivityController extends Controller
         return view($this->minutes ? 'legal.records.index' : 'legal.activities.index', $data);
     }
 
-    protected function form($record = null)
+    protected function form(LegalActivity|LegalNotulensi|null $record = null)
     {
         return view($this->minutes ? 'legal.records.form' : 'legal.activities.form', [
             'record' => $record,
@@ -87,12 +88,12 @@ class LegalActivityController extends Controller
         return $this->index(request());
     }
 
-    public function edit($id)
+    public function edit(int|string $id)
     {
         return $this->form($this->model()::findOrFail($id));
     }
 
-    public function show($id)
+    public function show(int|string $id)
     {
         $record = $this->model()
             ::with(['document', 'creator', $this->minutes ? 'activity' : 'notulensi.document'])
@@ -137,12 +138,12 @@ class LegalActivityController extends Controller
         return $this->save($request);
     }
 
-    public function update(Request $request, $id)
+    public function update(Request $request, int|string $id)
     {
         return $this->save($request, $this->model()::findOrFail($id));
     }
 
-    protected function save(Request $request, $record = null)
+    protected function save(Request $request, LegalActivity|LegalNotulensi|null $record = null)
     {
         $data = $this->validated($request);
         $new = [];
@@ -171,15 +172,15 @@ class LegalActivityController extends Controller
             $record = DB::transaction(function () use ($data, $record, $uploads, &$new) {
                 // Serialize automatic matching per author, including simultaneous submissions.
                 if ($this->minutes) {
-                    User::whereKey(auth()->id())->lockForUpdate()->firstOrFail();
+                    User::whereKey(Auth::id())->lockForUpdate()->firstOrFail();
                     if (!empty($data['new_activity'])) {
                         $attributes = [
-                            'created_by' => auth()->id(),
+                            'created_by' => Auth::id(),
                             'tanggal_kegiatan' => $data['tanggal_rapat'],
                             'uraian_kegiatan' => $data['judul_rapat'],
                             'legal_document_id' => $data['legal_document_id'] ?? null,
                         ];
-                        $activity = LegalActivity::where('created_by', auth()->id())
+                        $activity = LegalActivity::where('created_by', Auth::id())
                             ->whereDate('tanggal_kegiatan', $data['tanggal_rapat'])
                             ->where('uraian_kegiatan', $data['judul_rapat'])
                             ->where('legal_document_id', $data['legal_document_id'] ?? null)
@@ -196,7 +197,7 @@ class LegalActivityController extends Controller
                 if ($record) {
                     $record->update($data);
                 } else {
-                    $record = $this->model()::create($data + ['created_by' => auth()->id()]);
+                    $record = $this->model()::create($data + ['created_by' => Auth::id()]);
                 }
                 foreach ($uploads as $field => $file) {
                     $path = NamedUploads::store(
@@ -230,7 +231,7 @@ class LegalActivityController extends Controller
             ->with('success', 'Data berhasil disimpan.');
     }
 
-    public function destroy($id)
+    public function destroy(int|string $id)
     {
         $record = $this->model()::findOrFail($id);
         $deleted = DB::transaction(function () use ($record) {
@@ -259,7 +260,7 @@ class LegalActivityController extends Controller
             ->with('success', 'Data berhasil dihapus.');
     }
 
-    public function attachment(Request $request, $id, $field)
+    public function attachment(Request $request, int|string $id, string $field)
     {
         abort_unless(in_array($field, $this->fields(), true), 404);
         $record = $this->model()::findOrFail($id);

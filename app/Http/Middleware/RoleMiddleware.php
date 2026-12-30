@@ -2,14 +2,15 @@
 
 namespace App\Http\Middleware;
 
+use Illuminate\Support\Facades\Auth;
 use Closure;
 use Illuminate\Http\Request;
 
 class RoleMiddleware
 {
-    public function handle(Request $request, Closure $next, $role)
+    public function handle(Request $request, Closure $next, string $role)
     {
-        if (!auth()->check()) {
+        if (!Auth::check()) {
             return redirect('/login');
         }
 
@@ -17,7 +18,7 @@ class RoleMiddleware
         // Contoh: role:legal-admin,employee
         $roles = explode(',', $role);
 
-        if (!in_array(auth()->user()->role->nama, $roles)) {
+        if (!in_array(Auth::user()->role->nama, $roles)) {
             abort(403);
         }
 

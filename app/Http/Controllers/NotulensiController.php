@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Support\Facades\Auth;
 use App\Models\Notulensi;
 use App\Services\NamedUploads;
 use Illuminate\Http\Request;
@@ -10,7 +11,7 @@ class NotulensiController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Notulensi::with('pembuat')->where('bidang_id', auth()->user()->bidang_id);
+        $query = Notulensi::with('pembuat')->where('bidang_id', $this->authenticatedUser()->bidang_id);
 
         if ($request->filled('cari')) {
             $kataKunci = $request->cari;
@@ -50,8 +51,8 @@ class NotulensiController extends Controller
                 'tanggal_rapat' => $request->tanggal_rapat,
                 'notulis' => $request->notulis,
                 'deskripsi_singkat' => $request->deskripsi_singkat,
-                'bidang_id' => auth()->user()->bidang_id,
-                'created_by' => auth()->id(),
+                'bidang_id' => $this->authenticatedUser()->bidang_id,
+                'created_by' => Auth::id(),
             ],
             $files,
         );
@@ -61,7 +62,7 @@ class NotulensiController extends Controller
 
     public function show(Notulensi $notulensi)
     {
-        abort_unless(auth()->user()->bidang_id === $notulensi->bidang_id, 404);
+        abort_unless($this->authenticatedUser()->bidang_id === $notulensi->bidang_id, 404);
 
         return view('sekretariat.notulensi.show', compact('notulensi'));
     }
@@ -74,7 +75,7 @@ class NotulensiController extends Controller
 
     public function berkas(Notulensi $notulensi)
     {
-        abort_unless(auth()->user()->bidang_id === $notulensi->bidang_id, 404);
+        abort_unless($this->authenticatedUser()->bidang_id === $notulensi->bidang_id, 404);
 
         return \App\Services\ProtectedUploads::response($notulensi->file_path ?? '', request()->boolean('download'));
     }

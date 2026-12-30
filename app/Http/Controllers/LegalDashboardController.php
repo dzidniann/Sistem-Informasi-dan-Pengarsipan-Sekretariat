@@ -12,7 +12,7 @@ class LegalDashboardController extends Controller
 {
     public function index()
     {
-        $user = auth()->user();
+        $user = $this->authenticatedUser();
 
         $totalDocuments = LegalDocument::count();
         $totalActive = LegalDocument::byStatus(LegalDocument::STATUS_ACTIVE)->count();

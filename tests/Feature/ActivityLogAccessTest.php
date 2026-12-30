@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Support\Facades\Auth;
 use App\Models\{Bidang, Role, User};
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -95,7 +96,7 @@ class ActivityLogAccessTest extends TestCase
     public function test_other_non_admin_roles_also_cannot_open_peer_logs(): void
     {
         foreach (['sekretariat', 'legal-admin', 'humas'] as $role) {
-            auth()->logout();
+            Auth::logout();
             $user = $this->user($role);
             $peer = $this->user($role);
             $log = activity()->causedBy($peer)->log('Riwayat pribadi rekan');

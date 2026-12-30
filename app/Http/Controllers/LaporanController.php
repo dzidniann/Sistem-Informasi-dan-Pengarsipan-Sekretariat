@@ -30,19 +30,20 @@ class LaporanController extends Controller
         return $pdf->download("laporan-{$request->bulan}-{$request->tahun}.pdf");
     }
 
-    private function siapkanData($bulan, $tahun)
+    private function siapkanData(int|string|null $bulan, int|string|null $tahun)
     {
         $bulan = (int) $bulan;
         $tahun = (int) $tahun;
         $awal = Carbon::create($tahun, $bulan, 1)->startOfMonth();
         $akhir = Carbon::create($tahun, $bulan, 1)->endOfMonth();
 
-        $totalArsip = Arsip::visibleTo(auth()->user())
+        $user = $this->authenticatedUser();
+        $totalArsip = Arsip::visibleTo($user)
             ->whereBetween('created_at', [$awal, $akhir])
             ->count();
 
         // rekap per bidang, dengan rincian per kategori di dalamnya
-        $rekapPerBidang = Arsip::visibleTo(auth()->user())
+        $rekapPerBidang = Arsip::visibleTo($user)
             ->whereBetween('created_at', [$awal, $akhir])
             ->with('bidang')
             ->get()

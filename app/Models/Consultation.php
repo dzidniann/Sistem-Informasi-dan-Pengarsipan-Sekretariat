@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Activitylog\Traits\LogsActivity;
@@ -58,7 +59,7 @@ class Consultation extends Model
     /**
      * Scope: filter berdasarkan status
      */
-    public function scopeByStatus($query, $status)
+    public function scopeByStatus(Builder $query, string $status)
     {
         return $query->where('status', $status);
     }
@@ -66,7 +67,7 @@ class Consultation extends Model
     /**
      * Scope: konsultasi milik user tertentu
      */
-    public function scopeByUser($query, $userId)
+    public function scopeByUser(Builder $query, int|string $userId)
     {
         return $query->where('user_id', $userId);
     }
@@ -74,7 +75,7 @@ class Consultation extends Model
     /**
      * Scope: konsultasi yang sudah dijadwalkan
      */
-    public function scopeScheduled($query)
+    public function scopeScheduled(Builder $query)
     {
         return $query->whereNotNull('schedule')->whereIn('status', [self::STATUS_SCHEDULED, self::STATUS_ONGOING]);
     }

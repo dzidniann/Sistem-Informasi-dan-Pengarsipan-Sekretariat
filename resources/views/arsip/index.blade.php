@@ -7,15 +7,20 @@
 )
 
 @section('content')
+    @php($isStaff = auth()->user()->hasRole('staf-bidang'))
     <div class="page-header">
         <h2 class="page-title">
-            {{ $cakupanSendiri ? 'Arsip Sekretariat' : 'Upload & Arsip Berkas' }}
+            {{ $isStaff ? 'Arsip Bidang' : ($cakupanSendiri ? 'Arsip Sekretariat' : 'Upload & Arsip Berkas') }}
         </h2>
 
         <p class="page-subtitle">
+            @if ($isStaff)
+                Unggah dan cari dokumen yang dibagikan dengan seluruh pengguna di bidang Anda.
+            @else
             {{ $cakupanSendiri
                 ? 'Menampilkan arsip milik bidang Sekretariat dan Pengarsipan saja.'
                 : 'Kelola dokumen dan cari arsip dengan cepat dari satu tampilan.' }}
+            @endif
         </p>
     </div>
 
@@ -36,6 +41,10 @@
             Upload Berkas
         </h3>
 
+        @php($uploadDisabled = $isStaff && $kategoriList->isEmpty())
+        @if ($uploadDisabled)
+            <p class="page-subtitle">Belum ada kategori arsip untuk bidang Anda. Hubungi admin untuk menambahkan kategori sebelum mengunggah berkas.</p>
+        @endif
         <form method="POST" action="{{ route('arsip.store') }}" enctype="multipart/form-data">
 
             @csrf
@@ -52,9 +61,9 @@
 
             <label class="form-label" for="upload-kategori">Kategori *</label>
 
-            <select id="upload-kategori" name="kategori_id" required class="form-control">
+            <select id="upload-kategori" name="kategori_id" required class="form-control" @disabled($uploadDisabled)>
                 <option value="">
-                    -- Pilih kategori --
+                    {{ $uploadDisabled ? 'Belum ada kategori' : '-- Pilih kategori --' }}
                 </option>
 
                 @foreach ($kategoriList as $k)
@@ -80,7 +89,8 @@
             <input id="upload-berkas" type="file" name="file" required class="form-control">
 
 
-            <button type="submit" class="button button-primary" style="margin-top: 16px;">Simpan</button>
+            <button type="submit" class="button button-primary" @disabled($uploadDisabled)
+                style="margin-top: 16px; {{ $uploadDisabled ? 'opacity: .55; cursor: not-allowed;' : '' }}">Simpan</button>
         </form>
     </div>
 
@@ -203,7 +213,9 @@
                                     @if ($a->file_path)
                                         {{-- Mengirimkan URL dan Judul File (dinamis) ke JS --}}
                                         <a href="javascript:void(0)"
-                                            onclick="previewBerkas('{{ asset('storage/' . $a->file_path) }}', '{{ addslashes($a->judul_file) }}')"
+                                            data-url="{{ asset('storage/' . $a->file_path) }}"
+                                            data-title="{{ $a->judul_file }}"
+                                            onclick="previewBerkas(this.dataset.url, this.dataset.title)"
                                             title="Lihat Berkas"
                                             style="color: #475569; display: inline-flex; justify-content: center; align-items: center; background: transparent; border: none; padding: 0; transition: color 0.2s ease;"
                                             onmouseover="this.style.color='#2563eb'"
@@ -487,7 +499,7 @@ function previewBerkas(url, namaFile = 'Unduhan Berkas')
                         File <strong>.${extension}</strong> tidak dapat ditampilkan langsung oleh browser. Silakan download file untuk membukanya.
                     </p>
 
-                    <a href="${url}" download="${namaFileLengkap}" style="background-color: #0f172a; color: #ffffff; border-radius: 9999px; padding: 10px 24px; font-weight: 500; font-size: 0.95rem; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: background 0.2s ease; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);" onmouseover="this.style.backgroundColor='#1e293b'" onmouseout="this.style.backgroundColor='#0f172a'">
+                    <a download style="background-color: #0f172a; color: #ffffff; border-radius: 9999px; padding: 10px 24px; font-weight: 500; font-size: 0.95rem; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: background 0.2s ease; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);" onmouseover="this.style.backgroundColor='#1e293b'" onmouseout="this.style.backgroundColor='#0f172a'">
                         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                             <polyline points="7 10 12 15 17 10"></polyline>
@@ -499,6 +511,9 @@ function previewBerkas(url, namaFile = 'Unduhan Berkas')
                 </div>
             </div>
         `;
+        const link = content.querySelector('a[download]');
+        link.href = url;
+        link.download = namaFileLengkap;
         return;
     }
 
@@ -523,7 +538,7 @@ function previewBerkas(url, namaFile = 'Unduhan Berkas')
                     Format file <strong>.${extension}</strong> belum didukung untuk ditampilkan langsung. Silakan download file untuk membukanya.
                 </p>
 
-                <a href="${url}" download="${namaFileLengkap}" style="background-color: #0f172a; color: #ffffff; border-radius: 9999px; padding: 10px 24px; font-weight: 500; font-size: 0.95rem; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: background 0.2s ease; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);" onmouseover="this.style.backgroundColor='#1e293b'" onmouseout="this.style.backgroundColor='#0f172a'">
+                <a download style="background-color: #0f172a; color: #ffffff; border-radius: 9999px; padding: 10px 24px; font-weight: 500; font-size: 0.95rem; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: background 0.2s ease; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);" onmouseover="this.style.backgroundColor='#1e293b'" onmouseout="this.style.backgroundColor='#0f172a'">
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                         <polyline points="7 10 12 15 17 10"></polyline>
@@ -535,6 +550,9 @@ function previewBerkas(url, namaFile = 'Unduhan Berkas')
             </div>
         </div>
     `;
+    const link = content.querySelector('a[download]');
+    link.href = url;
+    link.download = namaFileLengkap;
 }
 
 

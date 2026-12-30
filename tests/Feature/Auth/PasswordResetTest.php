@@ -19,7 +19,8 @@ class PasswordResetTest extends TestCase
     public function test_public_password_reset_request_sends_no_notification(): void
     {
         Notification::fake();
-        $user = User::factory()->create();
+        /** @var User $user */
+        $user = User::factory()->createOne();
         $this->post('/forgot-password', ['email' => $user->email])->assertNotFound();
         Notification::assertNothingSent();
     }
@@ -31,7 +32,8 @@ class PasswordResetTest extends TestCase
 
     public function test_disabled_reset_endpoint_cannot_change_a_password(): void
     {
-        $user = User::factory()->create();
+        /** @var User $user */
+        $user = User::factory()->createOne();
         $originalPassword = $user->password;
         $this->post('/reset-password', [
             'token' => 'unused-token',

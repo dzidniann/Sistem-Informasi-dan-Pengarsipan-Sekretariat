@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Activitylog\Traits\LogsActivity;
@@ -109,7 +110,7 @@ class LegalDocument extends Model
     /**
      * Scope: hanya dokumen yang sudah publish dan ACTIVE
      */
-    public function scopePublished($query)
+    public function scopePublished(Builder $query)
     {
         return $query
             ->whereIn('status', [self::STATUS_ACTIVE, self::STATUS_EXPIRING_SOON])
@@ -124,7 +125,7 @@ class LegalDocument extends Model
     /**
      * Scope: filter berdasarkan status
      */
-    public function scopeByStatus($query, $status)
+    public function scopeByStatus(Builder $query, string $status)
     {
         return $query->where('status', $status);
     }

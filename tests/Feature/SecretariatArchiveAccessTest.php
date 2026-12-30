@@ -164,7 +164,7 @@ class SecretariatArchiveAccessTest extends TestCase
         $this->get(route('laporan.pdf', $params))->assertOk();
     }
 
-    public function test_summary_and_archives_remain_unavailable_to_staff_with_a_cross_field_flag(): void
+    public function test_staff_cannot_access_summary_or_other_bidang_archives_even_with_cross_field_flag(): void
     {
         $this->getJson(route('dashboard.rekap-bulanan'))->assertUnauthorized();
         $data = $this->fixtures();
@@ -173,7 +173,19 @@ class SecretariatArchiveAccessTest extends TestCase
         $data['other']->update(['akses_semua_bidang' => true]);
         $staff = $data['staff']->fresh();
         $this->assertFalse($staff->bisaAksesSemuaBidang());
-        $this->actingAs($staff)->get(route('arsip.index'))->assertForbidden();
-        $this->assertSame(0, Arsip::visibleTo($staff)->count());
+        $this->actingAs($staff)->get(route('arsip.index', ['cakupan' => 'semua']))
+            ->assertOk()->assertSee('Dokumen Luar Rahasia')->assertDontSee('Dokumen Sekretariat')
+            ->assertDontSee('Kategori Sekretariat');
+        $this->get(route('arsip.index', ['cari' => 'Sekretariat']))->assertOk()->assertDontSee('Dokumen Sekretariat');
+        $this->assertTrue(Arsip::visibleTo($staff)->sole()->is($data['hidden']));
+        $this->get(route('arsip.show', $data['archive']))->assertForbidden();
+        Storage::disk('protected')->put($data['archive']->file_path, '%PDF-1.4 private');
+        $this->get('/storage/'.$data['archive']->file_path)->assertNotFound();
+        $this->post(route('arsip.store'), [
+            'judul_file' => 'Lintas bidang', 'tanggal' => today()->toDateString(),
+            'kategori_id' => $data['ownCategory']->id,
+            'file' => UploadedFile::fake()->createWithContent('test.pdf', '%PDF-1.4 private'),
+        ])->assertForbidden();
+        $this->assertDatabaseCount('arsips', 2);
     }
 }

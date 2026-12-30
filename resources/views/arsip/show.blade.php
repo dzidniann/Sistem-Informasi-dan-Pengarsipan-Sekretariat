@@ -44,7 +44,7 @@
         </div>
 
         <div style="display:flex; flex-wrap:wrap; gap: 12px; align-items:center;">
-            <a href="{{ Storage::url($arsip->file_path) }}" target="_blank" class="button button-primary">Buka / Unduh
+            <a href="{{ route('uploads.show', ['path' => $arsip->file_path]) }}" target="_blank" class="button button-primary">Buka / Unduh
                 Berkas</a>
             <a href="{{ route('arsip.index') }}" class="button button-secondary">Kembali ke daftar arsip</a>
         </div>

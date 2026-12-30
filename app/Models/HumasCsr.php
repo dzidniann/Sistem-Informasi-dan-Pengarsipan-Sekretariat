@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
@@ -85,12 +86,12 @@ class HumasCsr extends Model
         return $this->hasMany(HumasCsrAttachment::class);
     }
 
-    public function scopeVisibleTo($query, User $user)
+    public function scopeVisibleTo(Builder $query, User $user)
     {
         return $query->where('bidang_id', $user->bidang_id);
     }
 
-    public function scopeFiltered($query, array $filters)
+    public function scopeFiltered(Builder $query, array $filters)
     {
         if (! empty($filters['cari'])) {
             $term = '%'.$filters['cari'].'%';

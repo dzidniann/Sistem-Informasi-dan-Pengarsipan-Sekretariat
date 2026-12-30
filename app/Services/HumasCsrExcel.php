@@ -84,7 +84,7 @@ class HumasCsrExcel
         }
     }
 
-    private function xml($value): string
+    private function xml(mixed $value): string
     {
         return htmlspecialchars(
             preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F]/u', '', (string) $value),
@@ -93,7 +93,7 @@ class HumasCsrExcel
         );
     }
 
-    private function text(string $cell, $value, int $style = 2): string
+    private function text(string $cell, mixed $value, int $style = 2): string
     {
         // User input is always an inline string, including values beginning with =, +, -, or @.
         return '<c r="'.
@@ -264,7 +264,10 @@ class HumasCsrExcel
         foreach ($colors as [$background, $foreground]) {
             $foreground = strtoupper(substr($foreground, 1));
             $background = strtoupper(substr($background, 1));
-            $font = $fonts->childNodes->item(1)->cloneNode(true);
+            $font = $fonts->childNodes->item(1)?->cloneNode(true);
+            if (!$font instanceof \DOMElement) {
+                throw new \RuntimeException('Template Excel tidak memiliki elemen font yang diperlukan.');
+            }
             while ($font->getElementsByTagNameNS($namespace, 'color')->length) {
                 $font->removeChild($font->getElementsByTagNameNS($namespace, 'color')->item(0));
             }
@@ -282,7 +285,10 @@ class HumasCsrExcel
             $fill->appendChild($pattern);
             $fillId = $fills->childNodes->length;
             $fills->appendChild($fill);
-            $style = $cellStyles->childNodes->item(20)->cloneNode(true);
+            $style = $cellStyles->childNodes->item(20)?->cloneNode(true);
+            if (!$style instanceof \DOMElement) {
+                throw new \RuntimeException('Template Excel tidak memiliki elemen style yang diperlukan.');
+            }
             $style->setAttribute('fontId', (string) $fontId);
             $style->setAttribute('fillId', (string) $fillId);
             $style->setAttribute('applyFont', '1');

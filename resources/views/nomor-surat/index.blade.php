@@ -395,7 +395,9 @@
 
                                 @if ($r->file_path)
                                     <a href="javascript:void(0)"
-                                        onclick="previewBerkas('{{ asset('storage/' . $r->file_path) }}', '{{ addslashes(str_replace('/', '-', $r->full_nomor) . ' - ' . $r->perihal) }}')"
+                                        data-url="{{ asset('storage/' . $r->file_path) }}"
+                                        data-title="{{ str_replace('/', '-', $r->full_nomor) . ' - ' . $r->perihal }}"
+                                        onclick="previewBerkas(this.dataset.url, this.dataset.title)"
                                         title="Lihat Berkas"
                                         style="color: #475569; display: inline-flex; justify-content: center; align-items: center; background: transparent; border: none; padding: 0; transition: color 0.2s ease;"
                                         onmouseover="this.style.color='#2563eb'" onmouseout="this.style.color='#475569'">
@@ -1047,7 +1049,7 @@
                     ?
                     `
                     <a href="javascript:void(0)"
-                       onclick="previewBerkas('/storage/${r.file_path}', '${r.full_nomor.replace(/\\//g, '-')} - ${r.perihal || 'Surat'}')"
+                       data-preview-berkas
                        title="Lihat Berkas"
                        style="color: #475569; display: inline-flex; justify-content: center; align-items: center; background: transparent; border: none; padding: 0; transition: color 0.2s ease;"
                        onmouseover="this.style.color='#2563eb'" 
@@ -1116,6 +1118,14 @@
         `;
 
 
+                const preview = row.querySelector("[data-preview-berkas]");
+                if (preview) {
+                    preview.addEventListener('click', (event) => {
+                        event.preventDefault();
+                        const nomor = r.full_nomor.replaceAll('/', '-');
+                        previewBerkas('/storage/' + r.file_path, nomor + ' - ' + (r.perihal || 'Surat'));
+                    });
+                }
                 tbody.appendChild(row);
 
             });

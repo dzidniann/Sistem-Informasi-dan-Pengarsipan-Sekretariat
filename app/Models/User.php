@@ -45,7 +45,7 @@ class User extends Authenticatable
         return (bool) $this->bidang?->akses_semua_bidang;
     }
 
-    public function hasRole($role)
+    public function hasRole(string $role)
     {
         return $this->role->nama === $role;
     }

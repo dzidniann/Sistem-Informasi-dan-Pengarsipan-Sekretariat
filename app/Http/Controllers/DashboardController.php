@@ -31,6 +31,7 @@ class DashboardController extends Controller
 
     public function sekretariat()
     {
+        $user = $this->authenticatedUser();
         $bulanData = [];
 
         for ($i = 5; $i >= 0; $i--) {
@@ -40,7 +41,7 @@ class DashboardController extends Controller
 
             $bulanData[] = [
                 'label' => $bulan->translatedFormat('M Y'),
-                'total' => Arsip::visibleTo(auth()->user())
+                'total' => Arsip::visibleTo($user)
                     ->whereBetween('created_at', [$awal, $akhir])
                     ->count(),
             ];

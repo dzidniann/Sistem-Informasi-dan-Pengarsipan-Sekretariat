@@ -2,6 +2,7 @@
 
 namespace Tests\Audit;
 
+use Illuminate\Support\Facades\Auth;
 use App\Models\{Bidang, Role, User, Notulensi};
 use Illuminate\Support\Facades\DB;
 use Spatie\Activitylog\Models\Activity;
@@ -60,7 +61,7 @@ class SystemAuditTest extends TestCase
             'password_confirmation' => 'AuditPassword123!',
         ])->assertRedirect();
         $this->assertAuthenticated();
-        $this->assertSame('super-admin', auth()->user()->role->nama);
+        $this->assertSame('super-admin', Auth::user()->role->nama);
     }
 
     public function test_evidence_second_role_is_rejected_on_legacy_legal_routes(): void

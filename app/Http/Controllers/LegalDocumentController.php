@@ -65,7 +65,7 @@ class LegalDocumentController extends Controller
 
     public function store(Request $request)
     {
-        $user = auth()->user();
+        $user = $this->authenticatedUser();
 
         $request->validate([
             'name' => 'required|string|max:255',
@@ -128,7 +128,7 @@ class LegalDocumentController extends Controller
 
     public function update(Request $request, LegalDocument $document)
     {
-        $user = auth()->user();
+        $user = $this->authenticatedUser();
 
         $request->validate([
             'name' => 'required|string|max:255',
@@ -196,7 +196,7 @@ class LegalDocumentController extends Controller
      */
     public function updateStatus(Request $request, LegalDocument $document)
     {
-        $user = auth()->user();
+        $user = $this->authenticatedUser();
 
         $request->validate([
             'status' => 'required|in:DRAFT,NEED_REVIEW,ACTIVE',
@@ -221,7 +221,7 @@ class LegalDocumentController extends Controller
      */
     public function publish(LegalDocument $document)
     {
-        $user = auth()->user();
+        $user = $this->authenticatedUser();
 
         if (! $document->canPublish()) {
             return back()->with(
@@ -251,7 +251,7 @@ class LegalDocumentController extends Controller
      */
     public function unpublish(LegalDocument $document)
     {
-        $user = auth()->user();
+        $user = $this->authenticatedUser();
 
         $document->update([
             'is_published' => false,

@@ -101,7 +101,9 @@
 
         <div class="chart-card">
             <h3 class="section-title" style="margin:0 0 16px;">Arsip 6 Bulan Terakhir</h3>
-            <canvas id="chartArsip"></canvas>
+            <canvas id="chartArsip"
+                data-labels="{{ collect($bulanData)->pluck('label')->toJson() }}"
+                data-totals="{{ collect($bulanData)->pluck('total')->toJson() }}"></canvas>
         </div>
 
     </div>
@@ -140,13 +142,14 @@
 
         muatRekapBulanan();
 
-        new Chart(document.getElementById('chartArsip'), {
+        const chartArsip = document.getElementById('chartArsip');
+        new Chart(chartArsip, {
             type: 'bar',
             data: {
-                labels: {!! json_encode(collect($bulanData)->pluck('label')) !!},
+                labels: JSON.parse(chartArsip.dataset.labels),
                 datasets: [{
                     label: 'Jumlah Arsip',
-                    data: {!! json_encode(collect($bulanData)->pluck('total')) !!},
+                    data: JSON.parse(chartArsip.dataset.totals),
                     backgroundColor: '#4A90D9'
                 }]
             },

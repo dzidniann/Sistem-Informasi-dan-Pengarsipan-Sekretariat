@@ -14,11 +14,11 @@ class ArsipController extends Controller
     {
         /** @var User $user */
         $user = $request->user();
-        $query = Arsip::with(['kategori', 'bidang']);
+        $query = Arsip::visibleTo($user)->with(['kategori', 'bidang', 'uploader']);
 
-        $cakupanSendiri = $user->hasRole('sekretariat') || $request->cakupan === 'sendiri';
+        $cakupanSendiri = $user->hasRole('sekretariat') || $user->hasRole('staf-bidang') || $request->cakupan === 'sendiri';
 
-        if (! $user->bisaAksesSemuaBidang() || $cakupanSendiri) {
+        if ($user->bisaAksesSemuaBidang() && $cakupanSendiri) {
             $query->where('bidang_id', $user->bidang_id);
         }
 
@@ -49,7 +49,7 @@ class ArsipController extends Controller
         $request->validate([
             'judul_file' => 'required|string|max:255',
             'tanggal' => 'required|date',
-            'kategori_id' => 'required|exists:kategori_arsips,id',
+            'kategori_id' => 'required|integer|exists:kategori_arsips,id',
             'file' => 'required|file|mimes:pdf,doc,docx,xls,xlsx,jpg,jpeg,png|max:15360',
         ]);
 
