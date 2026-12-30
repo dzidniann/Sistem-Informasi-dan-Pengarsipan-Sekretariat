@@ -18,31 +18,52 @@ class StaffPortalAccessTest extends TestCase
         Storage::fake('protected');
     }
 
-    public function test_staff_cannot_open_or_upload_archives_even_with_matching_bidang_and_access_flag(): void
+    public function test_staff_can_read_peer_archives_and_upload_to_their_own_bidang(): void
     {
         /** @var User $staff */
         $staff = User::factory()->createOne();
         $staff->bidang->update(['akses_semua_bidang' => true]);
         $staff = $staff->fresh();
+        $peer = User::factory()->createOne(['bidang_id' => $staff->bidang_id]);
         $category = KategoriArsip::create(['nama' => 'Privat', 'bidang_id' => $staff->bidang_id]);
         $archive = Arsip::create([
             'judul_file' => 'Arsip lama', 'tanggal' => today(), 'file_path' => 'arsip/old.pdf',
-            'kategori_id' => $category->id, 'bidang_id' => $staff->bidang_id, 'uploaded_by' => $staff->id,
+            'kategori_id' => $category->id, 'bidang_id' => $staff->bidang_id, 'uploaded_by' => $peer->id,
         ]);
         Storage::disk('protected')->put($archive->file_path, '%PDF-1.4 private');
         $this->actingAs($staff);
-        $this->get(route('arsip.index'))->assertForbidden();
-        $this->get(route('arsip.show', $archive))->assertForbidden();
+        $this->get(route('arsip.index'))->assertOk()->assertSee('Arsip lama')->assertSee('Privat')->assertDontSee('Arsip Sekretariat');
+        $this->get(route('arsip.show', $archive))->assertOk()->assertSee('Arsip lama');
         $this->post(route('arsip.store'), [
             'judul_file' => 'Baru', 'tanggal' => today()->toDateString(), 'kategori_id' => $category->id,
             'file' => UploadedFile::fake()->createWithContent('new.pdf', '%PDF-1.4 file'),
-        ])->assertForbidden();
-        $this->get('/storage/'.$archive->file_path)->assertNotFound();
+        ])->assertSessionHasNoErrors()->assertRedirect();
+        $uploaded = Arsip::where('judul_file', 'Baru')->sole();
+        $this->assertEquals($staff->id, $uploaded->uploaded_by);
+        $this->assertEquals($staff->bidang_id, $uploaded->bidang_id);
+        Storage::disk('protected')->assertExists($uploaded->file_path);
         $this->get(route('log-aktivitas.index'))->assertForbidden();
         $this->get(route('dashboard.rekap-bulanan'))->assertForbidden();
         $this->get(route('dashboard.staf'))->assertRedirect(route('employee.consultations.index'));
-        $this->assertDatabaseCount('arsips', 1);
+        $this->assertDatabaseCount('arsips', 2);
         $this->assertFalse($staff->bisaAksesSemuaBidang());
+        $this->get('/storage/'.$archive->file_path)->assertOk();
+        $this->actingAs($peer)->get(route('uploads.show', ['path' => $uploaded->file_path, 'download' => 1]))
+            ->assertOk()->assertDownload(basename($uploaded->file_path));
+    }
+
+    public function test_staff_upload_form_stays_visible_and_enables_saving_when_a_category_is_added(): void
+    {
+        $staff = User::factory()->createOne();
+        $this->actingAs($staff)->get(route('arsip.index'))
+            ->assertOk()->assertSee('Hubungi admin')
+            ->assertSeeInOrder(['Kategori *', 'Judul File *', 'Tanggal *', 'Berkas *', 'Simpan'])
+            ->assertSee('<button type="submit" class="button button-primary" disabled', false);
+
+        KategoriArsip::create(['nama' => 'Surat internal', 'bidang_id' => $staff->bidang_id]);
+        $this->get(route('arsip.index'))->assertOk()->assertSee('Surat internal')
+            ->assertDontSee('Hubungi admin')->assertSee('Simpan')
+            ->assertDontSee('<button type="submit" class="button button-primary" disabled', false);
     }
 
     public function test_staff_can_consult_and_read_published_library_documents_with_restricted_navigation(): void
@@ -56,7 +77,7 @@ class StaffPortalAccessTest extends TestCase
         ])->assertSessionHasNoErrors()->assertRedirect(route('employee.consultations.index'));
         $consultation = Consultation::sole();
         $this->get(route('employee.consultations.index'))->assertOk()
-            ->assertSee('Pertanyaan staf')->assertDontSee('Upload Berkas')->assertDontSee('Arsip Bidang')->assertDontSee('Log Aktivitas');
+            ->assertSee('Pertanyaan staf')->assertDontSee('Upload Berkas')->assertSee('Arsip Bidang')->assertDontSee('Log Aktivitas');
         $this->get(route('employee.consultations.create'))->assertOk();
         $this->get(route('employee.consultations.show', $consultation))->assertOk();
         $this->actingAs($other)->get(route('employee.consultations.show', $consultation))->assertForbidden();

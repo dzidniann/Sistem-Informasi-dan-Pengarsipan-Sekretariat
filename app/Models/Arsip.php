@@ -24,7 +24,7 @@ class Arsip extends Model
 
     public function scopeVisibleTo(Builder $query, User $user)
     {
-        if (in_array($user->role?->nama, ['staf-bidang', 'employee'], true)) {
+        if ($user->role?->nama === 'employee') {
             return $query->whereRaw('1 = 0');
         }
 

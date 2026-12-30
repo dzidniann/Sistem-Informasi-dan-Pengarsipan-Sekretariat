@@ -9,7 +9,12 @@ class StaffPortalAccess
 {
     public function handle(Request $request, Closure $next)
     {
-        if (in_array($request->user()?->role?->nama, ['staf-bidang', 'employee'], true)) {
+        $role = $request->user()?->role?->nama;
+        if ($role === 'staf-bidang' && $request->routeIs('arsip.index', 'arsip.show', 'arsip.store')) {
+            return $next($request);
+        }
+
+        if (in_array($role, ['staf-bidang', 'employee'], true)) {
             abort_unless($request->routeIs(
                 'employee.consultations.*',
                 'library.*',

@@ -523,6 +523,9 @@
                         <img src="{{ asset('images/logo-icon-badge.png') }}" alt="Logo" style="height: 40px;">
                         <p class="sidebar-title" style="margin:0;">Staf Bidang Navigation</p>
                     </div>
+                    @if (auth()->user()->hasRole('staf-bidang'))
+                        <a href="{{ route('arsip.index') }}" class="nav-link {{ Request::routeIs('arsip.*') ? 'active' : '' }}">Arsip Bidang</a>
+                    @endif
                     <a href="{{ route('employee.consultations.index') }}" class="nav-link {{ Request::routeIs('employee.consultations.index', 'employee.consultations.show') ? 'active' : '' }}">Konsultasi Hukum</a>
                     <a href="{{ route('employee.consultations.create') }}" class="nav-link {{ Request::routeIs('employee.consultations.create') ? 'active' : '' }}">Ajukan Konsultasi</a>
                     <a href="{{ route('library.index') }}" class="nav-link {{ Request::routeIs('library.*') ? 'active' : '' }}">Perpustakaan</a>

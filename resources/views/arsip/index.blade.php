@@ -7,15 +7,20 @@
 )
 
 @section('content')
+    @php($isStaff = auth()->user()->hasRole('staf-bidang'))
     <div class="page-header">
         <h2 class="page-title">
-            {{ $cakupanSendiri ? 'Arsip Sekretariat' : 'Upload & Arsip Berkas' }}
+            {{ $isStaff ? 'Arsip Bidang' : ($cakupanSendiri ? 'Arsip Sekretariat' : 'Upload & Arsip Berkas') }}
         </h2>
 
         <p class="page-subtitle">
+            @if ($isStaff)
+                Unggah dan cari dokumen yang dibagikan dengan seluruh pengguna di bidang Anda.
+            @else
             {{ $cakupanSendiri
                 ? 'Menampilkan arsip milik bidang Sekretariat dan Pengarsipan saja.'
                 : 'Kelola dokumen dan cari arsip dengan cepat dari satu tampilan.' }}
+            @endif
         </p>
     </div>
 
@@ -36,6 +41,10 @@
             Upload Berkas
         </h3>
 
+        @php($uploadDisabled = $isStaff && $kategoriList->isEmpty())
+        @if ($uploadDisabled)
+            <p class="page-subtitle">Belum ada kategori arsip untuk bidang Anda. Hubungi admin untuk menambahkan kategori sebelum mengunggah berkas.</p>
+        @endif
         <form method="POST" action="{{ route('arsip.store') }}" enctype="multipart/form-data">
 
             @csrf
@@ -52,9 +61,9 @@
 
             <label class="form-label" for="upload-kategori">Kategori *</label>
 
-            <select id="upload-kategori" name="kategori_id" required class="form-control">
+            <select id="upload-kategori" name="kategori_id" required class="form-control" @disabled($uploadDisabled)>
                 <option value="">
-                    -- Pilih kategori --
+                    {{ $uploadDisabled ? 'Belum ada kategori' : '-- Pilih kategori --' }}
                 </option>
 
                 @foreach ($kategoriList as $k)
@@ -80,7 +89,8 @@
             <input id="upload-berkas" type="file" name="file" required class="form-control">
 
 
-            <button type="submit" class="button button-primary" style="margin-top: 16px;">Simpan</button>
+            <button type="submit" class="button button-primary" @disabled($uploadDisabled)
+                style="margin-top: 16px; {{ $uploadDisabled ? 'opacity: .55; cursor: not-allowed;' : '' }}">Simpan</button>
         </form>
     </div>
 
