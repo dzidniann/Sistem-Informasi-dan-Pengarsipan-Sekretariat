@@ -17,7 +17,7 @@ class HumasCsrController extends Controller
 {
     public function categories()
     {
-        return KategoriArsip::where('bidang_id', auth()->user()->bidang_id)
+        return KategoriArsip::where('bidang_id', $this->authenticatedUser()->bidang_id)
             ->whereIn('nama', HumasCsr::CATEGORIES)
             ->get()
             ->unique('nama')
@@ -42,7 +42,7 @@ class HumasCsrController extends Controller
 
     public function dashboard()
     {
-        $query = HumasCsr::visibleTo(auth()->user())->whereYear('tanggal_proses', now()->year);
+        $query = HumasCsr::visibleTo($this->authenticatedUser())->whereYear('tanggal_proses', now()->year);
 
         return view('humas.dashboard', [
             'total' => (clone $query)->count(),
@@ -87,7 +87,7 @@ class HumasCsrController extends Controller
 
     protected function authorizeRecord(HumasCsr $csr): void
     {
-        abort_unless((int) $csr->bidang_id === (int) auth()->user()->bidang_id, 403);
+        abort_unless((int) $csr->bidang_id === (int) $this->authenticatedUser()->bidang_id, 403);
     }
 
     public function store(Request $request)

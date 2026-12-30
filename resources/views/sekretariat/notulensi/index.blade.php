@@ -96,7 +96,7 @@
                                     <a href="{{ route('notulensi.show', $n->id) }}" class="button button-secondary"
                                         style="padding: 8px 12px;
                                         display: inline-block;
-                                        backgroung: #f8fafc;
+                                        background: #f8fafc;
                                         color: #0f172a;
                                         font-weight: 500;
                                         border: 1px solid #e2e8f0;">
@@ -114,7 +114,9 @@
                                     @if ($n->file_path)
                                         <!-- Fungsi onclick diperbarui dengan parameter judul_rapat dinamis -->
                                         <a href="javascript:void(0)"
-                                            onclick="previewBerkas('{{ asset('storage/' . $n->file_path) }}', '{{ addslashes($n->judul_rapat) }}')"
+                                            data-url="{{ asset('storage/' . $n->file_path) }}"
+                                            data-title="{{ $n->judul_rapat }}"
+                                            onclick="previewBerkas(this.dataset.url, this.dataset.title)"
                                             title="Lihat Berkas"
                                             style="color:#475569; display:inline-flex; justify-content:center; align-items:center; background:transparent; border:none; padding:0; cursor:pointer; transition:color .2s ease;"
                                             onmouseover="this.style.color='#2563eb'"
@@ -302,7 +304,7 @@ function previewBerkas(url, namaFile = 'Unduhan Berkas')
                 </p>
 
                 <!-- Tombol Download menggunakan nama dinamis (namaFileLengkap) -->
-                <a href="${url}" download="${namaFileLengkap}" style="background-color: #0f172a; color: #ffffff; border-radius: 9999px; padding: 10px 24px; font-weight: 500; font-size: 0.95rem; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: background 0.2s ease; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);" onmouseover="this.style.backgroundColor='#1e293b'" onmouseout="this.style.backgroundColor='#0f172a'">
+                <a download style="background-color: #0f172a; color: #ffffff; border-radius: 9999px; padding: 10px 24px; font-weight: 500; font-size: 0.95rem; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: background 0.2s ease; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);" onmouseover="this.style.backgroundColor='#1e293b'" onmouseout="this.style.backgroundColor='#0f172a'">
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                         <polyline points="7 10 12 15 17 10"></polyline>
@@ -314,6 +316,9 @@ function previewBerkas(url, namaFile = 'Unduhan Berkas')
             </div>
         </div>
     `;
+    const link = content.querySelector('a[download]');
+    link.href = url;
+    link.download = namaFileLengkap;
 }
 
 function tutupPreviewBerkas()

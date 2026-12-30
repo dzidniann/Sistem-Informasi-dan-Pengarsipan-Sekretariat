@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Database\Eloquent\Model;
 
 class ActivityLog extends Model
@@ -45,7 +46,7 @@ class ActivityLog extends Model
             'action' => $action,
             'model_type' => $modelType,
             'model_id' => $modelId,
-            'user_id' => auth()->id(),
+            'user_id' => Auth::id(),
             'data_lama' => $dataLama,
             'data_baru' => $dataBaru,
         ]);

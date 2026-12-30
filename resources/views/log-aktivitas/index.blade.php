@@ -34,7 +34,7 @@
 
                     <tbody>
                         @forelse($logs as $log)
-                            <tr style="cursor:pointer;" onclick="window.location='{{ route('log-aktivitas.show', $log) }}'">
+                            <tr style="cursor:pointer;" data-url="{{ route('log-aktivitas.show', $log) }}" onclick="window.location.href = this.dataset.url">
                                 <td>
                                     {{ $log->created_at->format('d M Y, H:i') }}
                                 </td>

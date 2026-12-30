@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\{LegalActivity, LegalNotulensi};
 class LegalNotulensiController extends LegalActivityController
 {
     protected bool $minutes = true;
@@ -19,12 +20,12 @@ class LegalNotulensiController extends LegalActivityController
         return $this->index(request());
     }
 
-    protected function form($record = null)
+    protected function form(LegalActivity|LegalNotulensi|null $record = null)
     {
         return view('legal.notulensi.form', parent::form($record)->getData());
     }
 
-    public function show($id)
+    public function show(int|string $id)
     {
         return view('legal.notulensi.show', parent::show($id)->getData());
     }

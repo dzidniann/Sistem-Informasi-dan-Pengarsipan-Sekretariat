@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Support\Facades\Auth;
 use App\Models\ArsipSurat;
 use App\Models\KategoriSurat;
 use App\Services\NamedUploads;
@@ -117,7 +118,7 @@ class NomorSuratController extends Controller
         $hasil = $service->rilis(
             $request->id_kategori,
             $nomorUrutBersih,
-            auth()->id(),
+            Auth::id(),
             (int) $request->bulan,
             (int) $request->tahun,
             [

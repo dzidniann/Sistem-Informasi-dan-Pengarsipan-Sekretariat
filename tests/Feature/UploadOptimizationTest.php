@@ -115,10 +115,9 @@ class UploadOptimizationTest extends TestCase
     public function test_docx_recompression_preserves_every_package_part_and_cleans_temporary_copy(): void
     {
         $source = $this->office();
-        $preparedPath = null;
-        $result = (new UploadOptimizer())->withPrepared(
+        $preparedPath = (new UploadOptimizer())->withPrepared(
             new UploadedFile($source, 'proposal.docx', null, null, true),
-            function ($prepared) use (&$preparedPath, $source) {
+            function (UploadedFile $prepared) use ($source): string {
                 $preparedPath = $prepared->getRealPath();
                 $this->assertNotSame($source, $preparedPath);
                 $this->assertLessThan(filesize($source), filesize($preparedPath));
@@ -133,10 +132,9 @@ class UploadOptimizationTest extends TestCase
                 $before->close();
                 $after->close();
 
-                return 'stored';
+                return $preparedPath;
             },
         );
-        $this->assertSame('stored', $result);
         $this->assertFileDoesNotExist($preparedPath);
     }
 

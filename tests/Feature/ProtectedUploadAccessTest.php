@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Filesystem\FilesystemAdapter;
 use App\Models\{Arsip, ArsipSurat, Bidang, Consultation, ConsultationMessage, KategoriArsip, KategoriSurat, LegalCategory, LegalDocument, Notulensi, Role, User};
 use App\Services\ProtectedUploads;
 use Illuminate\Http\UploadedFile;
@@ -10,6 +11,9 @@ use Tests\TestCase;
 
 class ProtectedUploadAccessTest extends TestCase
 {
+    private FilesystemAdapter $publicStorage;
+    private FilesystemAdapter $protectedStorage;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -28,9 +32,9 @@ class ProtectedUploadAccessTest extends TestCase
                 }
             }
         }
-        foreach (['public', 'protected', 'local'] as $disk) {
-            Storage::fake($disk);
-        }
+        $this->publicStorage = Storage::fake('public');
+        $this->protectedStorage = Storage::fake('protected');
+        Storage::fake('local');
     }
 
     private function user(string $role = 'sekretariat', ?Bidang $bidang = null): User
@@ -110,8 +114,8 @@ class ProtectedUploadAccessTest extends TestCase
         $category = KategoriArsip::create(['nama' => 'Arsip', 'bidang_id' => $user->bidang_id]);
         $this->actingAs($user)->post(route('arsip.store'), ['judul_file' => 'Privat', 'tanggal' => today()->toDateString(), 'kategori_id' => $category->id, 'file' => UploadedFile::fake()->createWithContent('Berkas.pdf', "%PDF-1.4\nPRIVATE")])->assertSessionHasNoErrors();
         $archive = Arsip::sole();
-        Storage::disk('protected')->assertExists($archive->file_path);
-        Storage::disk('public')->assertMissing($archive->file_path);
+        $this->protectedStorage->assertExists($archive->file_path);
+        $this->publicStorage->assertMissing($archive->file_path);
         $this->get('/storage/'.$archive->file_path)->assertOk();
     }
 
@@ -182,10 +186,10 @@ class ProtectedUploadAccessTest extends TestCase
     {
         $this->file('arsip/old.pdf', 'public');
         $this->artisan('files:protect-public', ['--dry-run' => true])->assertSuccessful();
-        Storage::disk('public')->assertExists('arsip/old.pdf');
+        $this->publicStorage->assertExists('arsip/old.pdf');
         $this->artisan('files:protect-public')->assertSuccessful();
-        Storage::disk('public')->assertMissing('arsip/old.pdf');
-        Storage::disk('protected')->assertExists('arsip/old.pdf');
+        $this->publicStorage->assertMissing('arsip/old.pdf');
+        $this->protectedStorage->assertExists('arsip/old.pdf');
         $backups = Storage::disk('local')->allFiles('private-backups');
         $this->assertCount(2, $backups);
         $backup = collect($backups)->first(fn ($path) => str_ends_with($path, '.pdf'));

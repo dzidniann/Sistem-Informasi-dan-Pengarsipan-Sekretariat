@@ -1,6 +1,14 @@
 @extends('employee.consultations.layout')
 
 @section('consultation-content')
+    <style>
+        .consultation-message { display:flex; flex-direction:column; align-items:flex-start; }
+        .consultation-message.is-active { align-items:flex-end; }
+        .consultation-message-body { max-width:85%; background:#f1f5f9; border:1px solid #e2e8f0; border-radius:16px; padding:12px 16px; font-size:0.92rem; color:#0f172a; line-height:1.6; }
+        .consultation-message.is-active .consultation-message-body { background:#e0f2fe; border:1px solid #bae6fd; }
+        .consultation-message-attachment { margin-top:8px; padding-top:6px; border-top:1px dashed #cbd5e1; }
+        .consultation-message.is-active .consultation-message-attachment { border-top:1px dashed #7dd3fc; }
+    </style>
     <div class="topbar">
         <div class="page-header">
             <p class="page-subtitle"><a href="{{ route('employee.consultations.index') }}" style="color:#0284c7;">← Kembali ke
@@ -68,18 +76,18 @@
                             $isMe = $msg->user_id === auth()->id();
                         @endphp
                         <div
-                            style="display:flex; flex-direction:column; align-items:{{ $isMe ? 'flex-end' : 'flex-start' }};">
+                            @class(['consultation-message', 'is-active' => $isMe])>
                             <div
                                 style="display:flex; align-items:center; gap:8px; margin-bottom:4px; font-size:0.75rem; color:#64748b;">
                                 <strong>{{ $isMe ? 'Anda' : $msg->user->name ?? 'Tim Legal' }}</strong>
                                 <span>• {{ $msg->created_at->translatedFormat('d M H:i') }}</span>
                             </div>
                             <div
-                                style="max-width:85%; background:{{ $isMe ? '#e0f2fe' : '#f1f5f9' }}; border:1px solid {{ $isMe ? '#bae6fd' : '#e2e8f0' }}; border-radius:16px; padding:12px 16px; font-size:0.92rem; color:#0f172a; line-height:1.6;">
+                                class="consultation-message-body">
                                 <div style="white-space:pre-line;">{{ $msg->message }}</div>
                                 @if ($msg->attachment)
                                     <div
-                                        style="margin-top:8px; padding-top:6px; border-top:1px dashed {{ $isMe ? '#7dd3fc' : '#cbd5e1' }};">
+                                        class="consultation-message-attachment">
                                         <a href="{{ asset('storage/' . $msg->attachment) }}" target="_blank"
                                             style="font-size:0.8rem; color:#0284c7; text-decoration:underline;">
                                             📎 Buka Berkas Lampiran

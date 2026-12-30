@@ -20,7 +20,8 @@ class StaffPortalAccessTest extends TestCase
 
     public function test_staff_cannot_open_or_upload_archives_even_with_matching_bidang_and_access_flag(): void
     {
-        $staff = User::factory()->create();
+        /** @var User $staff */
+        $staff = User::factory()->createOne();
         $staff->bidang->update(['akses_semua_bidang' => true]);
         $staff = $staff->fresh();
         $category = KategoriArsip::create(['nama' => 'Privat', 'bidang_id' => $staff->bidang_id]);
@@ -46,8 +47,10 @@ class StaffPortalAccessTest extends TestCase
 
     public function test_staff_can_consult_and_read_published_library_documents_with_restricted_navigation(): void
     {
-        $staff = User::factory()->create();
-        $other = User::factory()->create();
+        /** @var User $staff */
+        $staff = User::factory()->createOne();
+        /** @var User $other */
+        $other = User::factory()->createOne();
         $this->actingAs($staff)->post(route('employee.consultations.store'), [
             'title' => 'Pertanyaan staf', 'description' => 'Mohon konsultasi hukum',
         ])->assertSessionHasNoErrors()->assertRedirect(route('employee.consultations.index'));
@@ -57,7 +60,8 @@ class StaffPortalAccessTest extends TestCase
         $this->get(route('employee.consultations.create'))->assertOk();
         $this->get(route('employee.consultations.show', $consultation))->assertOk();
         $this->actingAs($other)->get(route('employee.consultations.show', $consultation))->assertForbidden();
-        $legal = User::factory()->create(['role_id' => Role::firstOrCreate(['nama' => 'legal-admin'])->id]);
+        /** @var User $legal */
+        $legal = User::factory()->createOne(['role_id' => Role::firstOrCreate(['nama' => 'legal-admin'])->id]);
         $category = LegalCategory::create(['name' => 'Peraturan']);
         $document = LegalDocument::create([
             'name' => 'Bacaan pegawai', 'category_id' => $category->id, 'file_path' => 'legal/published.pdf',
@@ -74,7 +78,8 @@ class StaffPortalAccessTest extends TestCase
     public function test_employee_migration_preserves_accounts_and_consultation_ownership_and_can_be_retried(): void
     {
         $legacyRole = Role::create(['nama' => 'employee']);
-        $old = User::factory()->create(['role_id' => $legacyRole->id, 'is_active' => false]);
+        /** @var User $old */
+        $old = User::factory()->createOne(['role_id' => $legacyRole->id, 'is_active' => false]);
         $password = $old->password;
         $consultation = Consultation::create(['user_id' => $old->id, 'title' => 'Riwayat lama', 'description' => 'Tetap disimpan']);
         $message = ConsultationMessage::create(['consultation_id' => $consultation->id, 'user_id' => $old->id, 'message' => 'Pesan lama']);
@@ -98,7 +103,8 @@ class StaffPortalAccessTest extends TestCase
     public function test_retired_employee_role_is_hidden_and_rejected_by_admin_user_creation(): void
     {
         $legacyRole = Role::create(['nama' => 'employee']);
-        $admin = User::factory()->create(['role_id' => Role::firstOrCreate(['nama' => 'super-admin'])->id]);
+        /** @var User $admin */
+        $admin = User::factory()->createOne(['role_id' => Role::firstOrCreate(['nama' => 'super-admin'])->id]);
         $this->actingAs($admin)->get(route('pengguna.index'))->assertOk()
             ->assertViewHas('roles', fn ($roles) => ! $roles->contains('id', $legacyRole->id));
         $this->get(route('role.index'))->assertOk()
@@ -121,7 +127,8 @@ class StaffPortalAccessTest extends TestCase
 
     public function test_employee_waiting_for_migration_already_has_the_same_portal_restrictions(): void
     {
-        $old = User::factory()->create(['role_id' => Role::create(['nama' => 'employee'])->id]);
+        /** @var User $old */
+        $old = User::factory()->createOne(['role_id' => Role::create(['nama' => 'employee'])->id]);
         $this->actingAs($old)->get(route('arsip.index'))->assertForbidden();
         $this->get(route('log-aktivitas.index'))->assertForbidden();
         $this->get(route('employee.consultations.index'))->assertOk();

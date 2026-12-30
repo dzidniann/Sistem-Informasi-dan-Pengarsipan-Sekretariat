@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Activitylog\Traits\LogsActivity;
@@ -21,7 +22,7 @@ class Arsip extends Model
         return LogOptions::defaults()->logFillable()->logOnlyDirty();
     }
 
-    public function scopeVisibleTo($query, User $user)
+    public function scopeVisibleTo(Builder $query, User $user)
     {
         if (in_array($user->role?->nama, ['staf-bidang', 'employee'], true)) {
             return $query->whereRaw('1 = 0');

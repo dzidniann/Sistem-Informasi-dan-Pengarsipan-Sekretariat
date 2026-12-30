@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Filesystem\FilesystemAdapter;
+use Illuminate\Support\Facades\Auth;
 use App\Models\{Bidang, LegalGovernanceDocument, Role, User};
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\{DB, Storage};
@@ -9,6 +11,9 @@ use Tests\TestCase;
 
 class LegalGovernanceDocumentTest extends TestCase
 {
+    private FilesystemAdapter $localStorage;
+    private FilesystemAdapter $publicStorage;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -40,9 +45,9 @@ class LegalGovernanceDocumentTest extends TestCase
                 }
             }
         }
-        Storage::fake('public');
+        $this->publicStorage = Storage::fake('public');
         Storage::fake('protected');
-        Storage::fake('local');
+        $this->localStorage = Storage::fake('local');
     }
 
     private function user(string $role): User
@@ -74,8 +79,8 @@ class LegalGovernanceDocumentTest extends TestCase
         $this->post(route('legal.governance-documents.store'), $this->payload())->assertSessionHasNoErrors();
         $document = LegalGovernanceDocument::sole();
         $this->assertSame($document->id . '_Pedoman.pdf', basename($document->file_path));
-        Storage::disk('local')->assertExists($document->file_path);
-        Storage::disk('public')->assertMissing($document->file_path);
+        $this->localStorage->assertExists($document->file_path);
+        $this->publicStorage->assertMissing($document->file_path);
         $this->get(route('legal.governance-documents.index', ['cari' => 'Pedoman']))->assertOk()->assertSee('Pedoman Tata Kelola');
         $this->get(route('legal.governance-documents.index', ['cari' => 'Tidak Ada']))->assertOk()->assertDontSee('Pedoman Tata Kelola');
         $this->get(route('legal.governance-documents.show', $document))->assertOk()->assertSee('<iframe', false);
@@ -90,10 +95,10 @@ class LegalGovernanceDocumentTest extends TestCase
         $this->put(route('legal.governance-documents.update', $document), $data)->assertSessionHasNoErrors();
         $newPath = $document->fresh()->file_path;
         $this->assertNotSame($oldPath, $newPath);
-        Storage::disk('local')->assertMissing($oldPath);
-        Storage::disk('local')->assertExists($newPath);
+        $this->localStorage->assertMissing($oldPath);
+        $this->localStorage->assertExists($newPath);
         $this->delete(route('legal.governance-documents.destroy', $document))->assertRedirect(route('legal.governance-documents.index'));
-        Storage::disk('local')->assertMissing($newPath);
+        $this->localStorage->assertMissing($newPath);
         $this->assertDatabaseCount('legal_governance_documents', 0);
     }
 
@@ -145,7 +150,7 @@ class LegalGovernanceDocumentTest extends TestCase
         $this->actingAs($this->user('super-admin'))->get(route('legal.governance-documents.index'))->assertOk();
         $document->update(['file_path' => '../outside.pdf']);
         $this->get(route('legal.governance-documents.file', $document))->assertNotFound();
-        auth()->logout();
+        Auth::logout();
         $this->getJson(route('legal.governance-documents.file', $document))->assertUnauthorized();
     }
 

@@ -1,6 +1,12 @@
 @extends('legal.layout')
 
 @section('content')
+    <style>
+        .calendar-day { background:#fff; border:1px solid #e2e8f0; border-radius:10px; min-height:85px; padding:6px; display:flex; flex-direction:column; gap:4px; text-align:left; }
+        .calendar-day.is-active { background:#e6f7f4; border:1px solid #0f766e; }
+        .calendar-day-number { font-size:0.82rem; font-weight:600; color:#0f172a; }
+        .calendar-day.is-active .calendar-day-number { font-weight:800; color:#115e59; }
+    </style>
     @php
         $currentDate = \Carbon\Carbon::createFromDate($tahun, $bulan, 1);
         $prevMonth = $currentDate->copy()->subMonth();
@@ -72,9 +78,9 @@
                         $isToday = now()->format('Y-m-d') === $dateStr;
                     @endphp
                     <div
-                        style="background:{{ $isToday ? '#e6f7f4' : '#fff' }}; border:1px solid {{ $isToday ? '#0f766e' : '#e2e8f0' }}; border-radius:10px; min-height:85px; padding:6px; display:flex; flex-direction:column; gap:4px; text-align:left;">
+                        @class(['calendar-day', 'is-active' => $isToday])>
                         <span
-                            style="font-size:0.82rem; font-weight:{{ $isToday ? '800' : '600' }}; color:{{ $isToday ? '#115e59' : '#0f172a' }};">
+                            class="calendar-day-number">
                             {{ $day }} {{ $isToday ? '•' : '' }}
                         </span>
                         @foreach ($daySchedules as $sched)

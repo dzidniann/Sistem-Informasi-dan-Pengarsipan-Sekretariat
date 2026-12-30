@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Activitylog\Traits\LogsActivity;
@@ -33,7 +34,7 @@ class LegalCategory extends Model
         return $this->belongsTo(KategoriArsip::class, 'kategori_arsip_id');
     }
 
-    public function scopeMasterHukum($query)
+    public function scopeMasterHukum(Builder $query)
     {
         return $query->whereHas(
             'master.bidang',

@@ -2,6 +2,9 @@
 
 namespace Tests\Feature;
 
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Illuminate\Filesystem\FilesystemAdapter;
+use Illuminate\Support\Facades\Auth;
 use App\Models\{Bidang, HumasCsr, HumasCsrAttachment, KategoriArsip, Role, User};
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\{DB, Storage};
@@ -10,6 +13,8 @@ use ZipArchive;
 
 class HumasCsrModuleTest extends TestCase
 {
+    private FilesystemAdapter $localStorage;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -36,7 +41,7 @@ class HumasCsrModuleTest extends TestCase
         }
         Storage::fake('public');
         Storage::fake('protected');
-        Storage::fake('local');
+        $this->localStorage = Storage::fake('local');
         $this->seed(\Database\Seeders\HumasSeeder::class);
     }
 
@@ -123,7 +128,7 @@ class HumasCsrModuleTest extends TestCase
         $this->assertSame('000973', $csr->nomor_voucher);
         $this->assertSame('1000000.25', $csr->nominal);
         $attachment = $csr->attachments()->sole();
-        Storage::disk('local')->assertExists($attachment->path);
+        $this->localStorage->assertExists($attachment->path);
         $this->assertSame([], Storage::disk('public')->allFiles());
         $this->get(route('humas.csr.show', $csr))->assertOk()->assertSee('000973');
         $this->get(route('humas.csr.edit', $csr))->assertOk();
@@ -137,7 +142,7 @@ class HumasCsrModuleTest extends TestCase
         $data['keluar'] = 'BANTUAN DISERAHKAN';
         $data['hapus_lampiran'] = [$attachment->id];
         $this->put(route('humas.csr.update', $csr), $data)->assertSessionHasNoErrors();
-        Storage::disk('local')->assertMissing($attachment->path);
+        $this->localStorage->assertMissing($attachment->path);
         $this->assertSame('BANTUAN DISERAHKAN', $csr->fresh()->keluar);
         $newPath = $csr->attachments()->sole()->path;
         $this->assertDatabaseHas('activity_log', [
@@ -146,7 +151,7 @@ class HumasCsrModuleTest extends TestCase
             'event' => 'updated',
         ]);
         $this->delete(route('humas.csr.destroy', $csr))->assertRedirect(route('humas.csr.index'));
-        Storage::disk('local')->assertMissing($newPath);
+        $this->localStorage->assertMissing($newPath);
         $this->assertDatabaseCount('humas_csr_attachments', 0);
     }
 
@@ -180,7 +185,7 @@ class HumasCsrModuleTest extends TestCase
         foreach (['staf-bidang', 'sekretariat', 'legal-admin', 'super-admin'] as $role) {
             $this->actingAs($this->user($role))->get(route('humas.csr.index'))->assertForbidden();
         }
-        auth()->logout();
+        Auth::logout();
         $this->getJson(route('humas.csr.attachment', [$stored, $attachment]))->assertUnauthorized();
     }
 
@@ -265,7 +270,9 @@ class HumasCsrModuleTest extends TestCase
         $response = $this->get(route('humas.reports.excel', $filters))
             ->assertOk()
             ->assertHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        $file = $response->baseResponse->getFile()->getPathname();
+        $download = $response->baseResponse;
+        $this->assertInstanceOf(BinaryFileResponse::class, $download);
+        $file = $download->getFile()->getPathname();
         $zip = new ZipArchive();
         $this->assertTrue($zip->open($file));
         $workbook = simplexml_load_string($zip->getFromName('xl/workbook.xml'));
@@ -310,7 +317,9 @@ class HumasCsrModuleTest extends TestCase
         $zip->close();
         @unlink($file);
         $annual = $this->get(route('humas.reports.excel', ['tahun' => 2026]))->assertOk();
-        $path = $annual->baseResponse->getFile()->getPathname();
+        $download = $annual->baseResponse;
+        $this->assertInstanceOf(BinaryFileResponse::class, $download);
+        $path = $download->getFile()->getPathname();
         $zip = new ZipArchive();
         $zip->open($path);
         $this->assertCount(12, simplexml_load_string($zip->getFromName('xl/workbook.xml'))->sheets->sheet);

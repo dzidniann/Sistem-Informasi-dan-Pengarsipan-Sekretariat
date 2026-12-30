@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -49,7 +50,7 @@ class LegalNotification extends Model
     /**
      * Scope: notifikasi yang belum dibaca
      */
-    public function scopeUnread($query)
+    public function scopeUnread(Builder $query)
     {
         return $query->where('is_read', false);
     }
@@ -57,7 +58,7 @@ class LegalNotification extends Model
     /**
      * Scope: notifikasi milik user tertentu
      */
-    public function scopeForUser($query, $userId)
+    public function scopeForUser(Builder $query, int|string $userId)
     {
         return $query->where('user_id', $userId);
     }
